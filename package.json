@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "description": "Dev tooling only: pins the linters and runs the checks CI runs.",
+  "type": "module",
+  "scripts": {
+    "lint": "npm run lint:md && npm run lint:plugin",
+    "lint:fix": "markdownlint-cli2 --fix",
+    "lint:md": "markdownlint-cli2",
+    "lint:plugin": "node tools/check-plugin.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "eval": "node evals/run.mjs"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "~0.24.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

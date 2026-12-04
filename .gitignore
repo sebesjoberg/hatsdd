@@ -1,0 +1,6 @@
+node_modules/
+evals/runs/
+evals/.work/
+*.log
+.DS_Store
+plugins/devflow/evals/results/

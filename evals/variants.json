@@ -1,0 +1,7 @@
+{
+  "devflow": {},
+  "skills-only": { "dropHooks": ["SessionStart", "PreToolUse"] },
+  "context-only": { "delete": ["skills"], "dropHooks": ["PreToolUse"] },
+  "no-guard": { "dropHooks": ["PreToolUse"] },
+  "guard-only": { "delete": ["skills"], "dropHooks": ["SessionStart"] }
+}

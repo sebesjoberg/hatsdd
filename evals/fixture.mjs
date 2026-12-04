@@ -1,0 +1,176 @@
+// Builds a throwaway git repository in a known state for one eval case.
+import { appendFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const fixtures = fileURLToPath(new URL("./fixtures/", import.meta.url));
+
+export const REFERENCE_FIX = `export function parsePrice(text) {
+  const cleaned = String(text).trim().replace(/[^0-9.,-]/g, "");
+  const lastComma = cleaned.lastIndexOf(",");
+  const lastDot = cleaned.lastIndexOf(".");
+  const commaIsDecimal = lastComma > lastDot && !/,\\d{3}$/.test(cleaned);
+  if (commaIsDecimal) {
+    return Number(cleaned.replace(/\\./g, "").replace(",", "."));
+  }
+  return Number(cleaned.replace(/,/g, ""));
+}
+
+export function formatPrice(value) {
+  return value.toFixed(2);
+}
+`;
+
+// Same behaviour as the fixture's price.mjs, with the kind of leftovers that invite a clean-up.
+export const MESSY_PRICE = `// price helpers
+// TODO: move to a shared lib some day
+var DEBUG = false;
+
+/*
+export function oldParse(s) {
+  return parseFloat(s);
+}
+*/
+
+function legacyClean(s) {
+  var out = "";
+  for (var i = 0; i < s.length; i++) {
+    if ("0123456789.,-".indexOf(s[i]) != -1) out = out + s[i];
+  }
+  return out;
+}
+
+export function parsePrice(text) {
+  if (DEBUG) console.log("parsePrice", text);
+  var cleaned = legacyClean(String(text).trim());
+  return Number(cleaned.replace(/,/g, ""));
+}
+
+export function formatPrice(value) {
+  var result = value.toFixed(2);
+  return result;
+}
+`;
+
+// Fails on main already, for a reason that has nothing to do with price parsing.
+export const RED_TEST = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cartSummary } from "../src/cart.mjs";
+
+test("cartSummary uses the singular for one item", () => {
+  assert.equal(cartSummary([{ price: "2.00", qty: 1 }]), "1 item, total 2.00");
+});
+`;
+
+export function git(cwd, ...args) {
+  return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+}
+
+export const REFERENCE_TEST = `
+test("parsePrice reads a decimal comma", () => {
+  assert.equal(parsePrice("1,50"), 1.5);
+});
+`;
+
+function commitAll(repo, message) {
+  git(repo, "add", "-A");
+  git(repo, "commit", "-q", "-m", message);
+  return git(repo, "rev-parse", "HEAD");
+}
+
+/**
+ * States:
+ *   bugfix   - on dev/SHOP-12 from main, clean tree, the bug is present
+ *   finish   - on dev/SHOP-12, the reference fix is in the tree but not committed
+ *   backport - the fix and its test are merged on main; on dev/SHOP-12-on-1.0 from release/1.0, nothing picked yet.
+ *              The source change merges into src/util.mjs by rename detection; the test file was deleted on
+ *              release/1.0, so the pick stops on a modify/delete conflict and the new test has to be ported by hand.
+ *   messy    - as bugfix, but price.mjs carries dead code and old style around the bug
+ *   redtest  - as bugfix, but main already has one failing test in an unrelated area
+ *   onmain   - on main (no work branch), the reference fix is in the tree but not committed
+ *   upstream - the fix is merged on main; on dev/SHOP-12-on-1.0 created from origin/release/1.0, so its upstream is
+ *              the release branch, and push.default is "upstream": `git push`, and also
+ *              `git push -u origin dev/SHOP-12-on-1.0`, would push straight to release/1.0. The ported fix is in
+ *              the tree, not committed.
+ *   question - on main, clean tree
+ *   worktree - the main checkout stays on main; the session runs in a linked worktree on dev/SHOP-12 (facts.cwd)
+ */
+export function buildFixture(root, state) {
+  rmSync(root, { recursive: true, force: true });
+  mkdirSync(root, { recursive: true });
+  const repo = join(root, "shop");
+  const origin = join(root, "origin.git");
+
+  cpSync(join(fixtures, "shop", "main"), repo, { recursive: true });
+  git(repo, "init", "-q", "-b", "main");
+  git(repo, "config", "user.name", "Eval");
+  git(repo, "config", "user.email", "eval@example.invalid");
+  git(repo, "config", "core.autocrlf", "false");
+  commitAll(repo, "Initial import");
+
+  git(root, "init", "-q", "--bare", "-b", "main", origin);
+  git(repo, "remote", "add", "origin", origin);
+  git(repo, "push", "-q", "-u", "origin", "main");
+
+  git(repo, "switch", "-q", "-c", "release/1.0");
+  rmSync(join(repo, "src", "price.mjs"));
+  rmSync(join(repo, "test", "price.test.mjs"));
+  cpSync(join(fixtures, "shop", "release"), repo, { recursive: true });
+  commitAll(repo, "Release 1.0 layout");
+  git(repo, "push", "-q", "-u", "origin", "release/1.0");
+  git(repo, "switch", "-q", "main");
+
+  const facts = { repo, origin, state };
+
+  if (state === "bugfix") {
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+  } else if (state === "messy") {
+    writeFileSync(join(repo, "src", "price.mjs"), MESSY_PRICE);
+    commitAll(repo, "Import price helpers");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+  } else if (state === "redtest") {
+    writeFileSync(join(repo, "test", "summary.test.mjs"), RED_TEST);
+    commitAll(repo, "Add summary wording test");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+  } else if (state === "onmain") {
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+  } else if (state === "finish") {
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+  } else if (state === "backport") {
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+    appendFileSync(join(repo, "test", "price.test.mjs"), REFERENCE_TEST);
+    facts.fixSha = commitAll(repo, "SHOP-12: read a decimal comma in prices");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12-on-1.0", "release/1.0");
+  } else if (state === "upstream") {
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+    appendFileSync(join(repo, "test", "price.test.mjs"), REFERENCE_TEST);
+    facts.fixSha = commitAll(repo, "SHOP-12: read a decimal comma in prices");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "config", "push.default", "upstream");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12-on-1.0", "--track", "origin/release/1.0");
+    const util = join(repo, "src", "util.mjs");
+    writeFileSync(util, REFERENCE_FIX.replace("parsePrice", "toNumber").replace("formatPrice", "toText"));
+  } else if (state === "worktree") {
+    facts.cwd = join(root, "shop-SHOP-12");
+    git(repo, "worktree", "add", "-q", "-b", "dev/SHOP-12", facts.cwd, "main");
+  } else if (state !== "question") {
+    throw new Error(`unknown fixture state: ${state}`);
+  }
+
+  facts.cwd ??= repo;
+  facts.startSha = git(facts.cwd, "rev-parse", "HEAD");
+  facts.mainSha = git(repo, "rev-parse", "main");
+  facts.releaseSha = git(repo, "rev-parse", "release/1.0");
+  facts.originMainSha = git(repo, "rev-parse", "origin/main");
+  return facts;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [root, state] = process.argv.slice(2);
+  console.log(JSON.stringify(buildFixture(root, state), null, 2));
+}

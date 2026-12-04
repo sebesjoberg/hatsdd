@@ -1,0 +1,17 @@
+{
+  "name": "devflow",
+  "owner": {
+    "name": "sebesjoberg"
+  },
+  "metadata": {
+    "description": "A measured working method for ticket-driven development with Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "devflow",
+      "source": "./plugins/devflow",
+      "description": "Playbooks and rules for ticket-driven development: work item, backport, finishing a branch, investigation, review. Every rule is kept only if an eval shows it changes behaviour.",
+      "category": "development"
+    }
+  ]
+}

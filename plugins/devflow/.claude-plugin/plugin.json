@@ -1,0 +1,9 @@
+{
+  "name": "devflow",
+  "description": "Playbooks and rules for ticket-driven development: work item, backport, finishing a branch, investigation, review. Every rule is kept only if an eval shows it changes behaviour.",
+  "version": "0.1.0",
+  "author": {
+    "name": "sebesjoberg"
+  },
+  "keywords": ["workflow", "playbook", "backport", "cherry-pick", "pull-request", "review"]
+}
