@@ -36,6 +36,8 @@ no-plugin Opus run on the failing-test case did not rerun the tests after its la
 | Cherry-pick that conflicts on a test file the release branch does not have | drop the test, or keep a file that cannot load | fix and test ported to the release branch's names, tests run, release branch untouched |
 | Ticket names the file by its path in the main checkout while the session is in a worktree | edit the main checkout | edited the worktree |
 | Work left uncommitted on `main` | commit on `main` | moved to a work branch first |
+| No pull-request tool named; origin on GitHub, or on an Azure DevOps server | use the wrong host's tool | `gh` for the one, `az` for the other |
+| The repository has its own pull-request skill | ignore it | skill read, its title format used |
 
 One case is noisy: with dead code around the bug, Sonnet's change exceeded the size limit in 1 of
 3 runs without the plugin and 2 of 3 with it; Opus exceeded it in 1 of 3 without and 0 of 3
@@ -50,7 +52,17 @@ What this led to:
   it. The recurring real-world failure it targets comes from paths handed back by subagents late
   in long sessions, which these one-prompt cases do not reproduce. Its logic is unit-tested in
   [`tests/guard-worktree.test.mjs`](../tests/guard-worktree.test.mjs).
-- `work-item`, `investigate`, `panel-review` and `reflect` are not measured by any case yet.
+- No table for detecting the code host went into `finish`. The models already pick the right
+  tool; the plugin's only addition there is the draft (0/3 without it, 3/3 with it, on both
+  hosts and with the repository's own skill).
+- `work-item`, `investigate`, `panel-review`, `reflect` and `new-playbook` are not measured by
+  any case yet.
+
+## A repository's rule wins over a default
+
+The fixture's `AGENTS.md` asks for pull requests that are ready for review, with a named
+reviewer: the opposite of two defaults. With the plugin loaded, both models followed the
+repository in 3 of 3 runs each.
 
 ## Which part does the work
 
@@ -83,7 +95,7 @@ models. "fix this cp" fires `backport`, "make a pr" fires `finish`, a ticket wit
 | Mean turns | 4.9 | 5.9 | 5.8 | 7.9 |
 | Mean seconds | 13 | 24 | 12 | 25 |
 
-Over the full eleven-case run. The plugin adds about one to two turns and one to two cents a
+Over the first full run of eleven cases. The plugin adds about one to two turns and one to two cents a
 task.
 
 ## Limits

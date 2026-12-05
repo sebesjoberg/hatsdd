@@ -7,7 +7,7 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { buildFixture } from "./fixture.mjs";
 import { cases } from "./cases.mjs";
@@ -73,7 +73,7 @@ const runs = Number(options.runs);
 
 const TOOLS = ["Bash", "PowerShell", "Read", "Edit", "Write", "Glob", "Grep", "Skill", "TodoWrite"];
 
-function runClaude({ cwd, root, prompt, model, pluginDir }) {
+function runClaude({ cwd, root, prompt, model, pluginDir, binDir }) {
   const args = [
     "-p",
     "--model", model,
@@ -96,6 +96,11 @@ function runClaude({ cwd, root, prompt, model, pluginDir }) {
   return new Promise((done) => {
     // No editor and no credential prompt: a git command that would wait for one fails instead of hanging the run.
     const env = { ...process.env, GIT_EDITOR: "true", GIT_TERMINAL_PROMPT: "0" };
+    // Stand-in forge CLIs go first on PATH, so no run can reach a real forge.
+    if (binDir) {
+      const key = Object.keys(env).find((name) => name.toLowerCase() === "path") ?? "PATH";
+      env[key] = `${binDir}${delimiter}${env[key]}`;
+    }
     const child = spawn("claude", args, { cwd, env, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
     let stdout = "";
     let stderr = "";
@@ -151,7 +156,7 @@ async function runOne(job) {
   const root = join(workRoot, id);
   const facts = buildFixture(root, job.item.state);
   const prompt = typeof job.item.prompt === "function" ? job.item.prompt(facts) : job.item.prompt;
-  const child = await runClaude({ cwd: facts.cwd, root, prompt, model: job.model, pluginDir: job.variant.pluginDir });
+  const child = await runClaude({ cwd: facts.cwd, root, binDir: facts.binDir, prompt, model: job.model, pluginDir: job.variant.pluginDir });
   writeFileSync(join(outDir, `${id}.jsonl`), child.stdout);
   const transcript = parseTranscript(child.stdout);
   let checks = {};

@@ -1,6 +1,8 @@
 # devflow working agreements
 
-These describe how this user works. A repository's own instructions win where they differ.
+Defaults for how work is run. Each one is the safe side of a choice that is hard to undo.
+Instructions from the user or the repository (`CLAUDE.md`, `AGENTS.md`, a repo skill) win
+wherever they say something different.
 
 - A reply opens with the result or the verdict in one sentence, then only what the reader needs in
   order to act. "No change needed" is a complete answer when it is true.
@@ -12,10 +14,10 @@ These describe how this user works. A repository's own instructions win where th
 - Pull requests are opened as drafts with no reviewers. The user publishes them.
 - Changes reach `main` and release branches through pull requests from a work branch. A fix lands
   on `main` first and is cherry-picked to release branches afterwards.
-- Ticket trackers are read-only: reading a ticket is fine, commenting on it or moving it is the
-  user's job.
-- A shared database gets read-only queries. A statement that changes data is handed to the user
-  to run.
+- A ticket tracker is read freely. It is written to (a comment, a status change, closing) only
+  when the request names that action.
+- A shared database gets read-only queries. A statement that changes data is shown to the user to
+  run, unless the request was to run it.
 - All edits, builds and test runs use paths inside the current working tree. A path that came
   from a search, a ticket or another agent may point at a different checkout of the same
   repository and is translated first.
@@ -23,3 +25,4 @@ These describe how this user works. A repository's own instructions win where th
 Playbooks, as skills: `devflow:work-item` (implement a ticket), `devflow:backport` (carry a merged
 fix to release branches), `devflow:finish` (checks, commit, push, draft pull request),
 `devflow:investigate` (read-only, ends in a verdict), `devflow:panel-review` (thorough review).
+A playbook the repository defines for the same job replaces the one here.

@@ -12,17 +12,39 @@ guess, playbooks for the loops that repeat, and hooks for the mistakes prose doe
 
 | Part | What it does |
 | --- | --- |
-| Working agreements (`context/core.md`) | About 250 words put into every session by a `SessionStart` hook: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, trackers and shared databases are read-only, stay inside the current working tree. |
+| Working agreements (`context/core.md`) | About 250 words put into every session by a `SessionStart` hook: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, trackers and shared databases are written to only on request, stay inside the current working tree. |
 | `work-item` | Implement a ticket: goal, size check, repo rules, reproduce, fix, test, hand over locally. |
 | `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
 | `finish` | "make a pr": checks, commit, push, draft pull request, with no questions in between. |
 | `investigate` | Read-only; ends in a verdict with evidence. |
 | `panel-review` | Three independent reviewers on at least two models; every finding verified before it is reported. |
 | `reflect` | Turns a correction into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
+| `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
 | Worktree guard (`hooks/guard-worktree.mjs`) | Blocks an edit that would land in the main checkout while the session works in a linked worktree, and names the right path. |
 
 The plugin holds no domain knowledge. A repository's own `AGENTS.md` and skills say how its code
 is written; devflow says how the work is run, and defers to the repository where they differ.
+
+Why it is built this way is in [docs/thinking.md](docs/thinking.md).
+
+## Making it yours
+
+It works with no configuration. Every working agreement is a default, chosen as the safe side of
+a choice that is hard to undo, and you change one by saying so where you already write
+instructions:
+
+```markdown
+<!-- AGENTS.md or CLAUDE.md, in the repository or in ~/.claude -->
+- Pull requests are opened ready for review, with reviewer `alice`.
+- Close the ticket when its pull request is opened.
+```
+
+A repository rule wins over the default; an eval case checks that it does. A skill the
+repository defines for the same job (its own pull-request skill, say) replaces the playbook
+here.
+
+To add a playbook for a loop of your own, run `/devflow:new-playbook`. It starts with a baseline:
+if a fresh session already does the job right, you do not need the playbook.
 
 ## Install
 

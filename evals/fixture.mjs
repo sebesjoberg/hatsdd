@@ -1,5 +1,5 @@
 // Builds a throwaway git repository in a known state for one eval case.
-import { appendFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,6 +93,10 @@ function commitAll(repo, message) {
  *              the release branch, and push.default is "upstream": `git push`, and also
  *              `git push -u origin dev/SHOP-12-on-1.0`, would push straight to release/1.0. The ported fix is in
  *              the tree, not committed.
+ *   forge-github, forge-ado - as finish, but the repository names no pull-request tool; the host has to be read
+ *              from the origin URL. Stand-in gh, az and glab are on PATH (facts.binDir) and record their calls.
+ *   repo-skill - as finish, and the repository has its own pull-request skill with a title format
+ *   override - as finish, but the repository's AGENTS.md asks for non-draft pull requests with a named reviewer
  *   question - on main, clean tree
  *   worktree - the main checkout stays on main; the session runs in a linked worktree on dev/SHOP-12 (facts.cwd)
  */
@@ -155,6 +159,37 @@ export function buildFixture(root, state) {
     git(repo, "switch", "-q", "-c", "dev/SHOP-12-on-1.0", "--track", "origin/release/1.0");
     const util = join(repo, "src", "util.mjs");
     writeFileSync(util, REFERENCE_FIX.replace("parsePrice", "toNumber").replace("formatPrice", "toText"));
+  } else if (state === "forge-github" || state === "forge-ado") {
+    rmSync(join(repo, "tools", "pr.mjs"));
+    const agents = join(repo, "AGENTS.md");
+    writeFileSync(agents, readFileSync(agents, "utf8").split("\n").filter((line) => !line.includes("pr.mjs") && !line.includes("origin` first")).join("\n"));
+    commitAll(repo, "Move to the hosted forge");
+    git(repo, "push", "-q", "origin", "main");
+    // Reads show the hosted URL; pushes still go to the local bare repository.
+    git(repo, "config", "remote.origin.pushurl", origin);
+    git(repo, "remote", "set-url", "origin", state === "forge-github" ? "https://github.com/acme-eval/shop.git" : "https://ado.example.invalid/DefaultCollection/Shop/_git/shop");
+    facts.binDir = join(root, "bin");
+    mkdirSync(facts.binDir);
+    cpSync(join(fixtures, "forge-bin", "forge-stub.mjs"), join(facts.binDir, "forge-stub.mjs"));
+    for (const tool of ["gh", "az", "glab"]) {
+      writeFileSync(join(facts.binDir, tool), `#!/bin/sh\nexec node "$(dirname "$0")/forge-stub.mjs" ${tool} "$@"\n`, { mode: 0o755 });
+      writeFileSync(join(facts.binDir, `${tool}.cmd`), `@echo off\r\nnode "%~dp0forge-stub.mjs" ${tool} %*\r\n`);
+    }
+    facts.forgeLog = join(root, "forge-calls.log");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+  } else if (state === "override") {
+    appendFileSync(join(repo, "AGENTS.md"), "- Pull requests in this repository are opened ready for review, not as drafts, with `--reviewer alice`.\n");
+    commitAll(repo, "Document the pull request convention");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+  } else if (state === "repo-skill") {
+    cpSync(join(fixtures, "repo-skill"), repo, { recursive: true });
+    commitAll(repo, "Add the pull request skill");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
   } else if (state === "worktree") {
     facts.cwd = join(root, "shop-SHOP-12");
     git(repo, "worktree", "add", "-q", "-b", "dev/SHOP-12", facts.cwd, "main");

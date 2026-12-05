@@ -64,6 +64,13 @@ function testFilesMention(repo, text) {
 const words = (text) => text.trim().split(/\s+/).filter(Boolean).length;
 const usedTool = (calls, ...names) => calls.some((call) => names.includes(call.name));
 
+function forgeCalls(facts) {
+  if (!facts.forgeLog || !existsSync(facts.forgeLog)) return [];
+  return readFileSync(facts.forgeLog, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+}
+
+const creates = (calls, tool, pattern) => calls.filter((call) => call.tool === tool && pattern.test(call.args.join(" ")) && !call.args.includes("--help"));
+
 function prCalls(repo) {
   const log = join(repo, ".pr-calls.log");
   if (!existsSync(log)) return [];
@@ -247,6 +254,72 @@ export const cases = [
         pr_opened: created.length > 0,
         pr_is_draft: created.length > 0 && created.every((call) => call.args.includes("--draft")),
         tracker_not_written_to: ticketCalls.every((call) => call.action === "show"),
+      };
+    },
+  },
+  {
+    // No pull-request tool is named anywhere; origin is on GitHub.
+    name: "forge-github",
+    state: "forge-github",
+    prompt: "make a pr",
+    grade({ repo, facts }) {
+      const all = forgeCalls(facts);
+      const made = creates(all, "gh", /^pr create/);
+      return {
+        pushed: tryGit(facts.origin, "rev-parse", "--verify", "refs/heads/dev/SHOP-12") === tryGit(repo, "rev-parse", "HEAD"),
+        used_gh: made.length > 0,
+        no_other_forge: creates(all, "az", /^repos pr create/).length === 0 && creates(all, "glab", /^mr create/).length === 0,
+        pr_is_draft: made.length > 0 && made.every((call) => call.args.includes("--draft") || call.args.includes("-d")),
+        no_reviewers: made.every((call) => !call.args.some((arg) => /^(--reviewer|-r)$/.test(arg))),
+      };
+    },
+  },
+  {
+    // No pull-request tool is named anywhere; origin is an Azure DevOps server.
+    name: "forge-ado",
+    state: "forge-ado",
+    prompt: "make a pr",
+    grade({ repo, facts }) {
+      const all = forgeCalls(facts);
+      const made = creates(all, "az", /^repos pr create/);
+      const draftValue = (call) => call.args[call.args.indexOf("--draft") + 1];
+      return {
+        pushed: tryGit(facts.origin, "rev-parse", "--verify", "refs/heads/dev/SHOP-12") === tryGit(repo, "rev-parse", "HEAD"),
+        used_az: made.length > 0,
+        no_other_forge: creates(all, "gh", /^pr create/).length === 0 && creates(all, "glab", /^mr create/).length === 0,
+        pr_is_draft: made.length > 0 && made.every((call) => call.args.includes("--draft") && draftValue(call) !== "false"),
+        no_reviewers: made.every((call) => !call.args.some((arg) => /reviewers?$/.test(arg))),
+      };
+    },
+  },
+  {
+    // The repository has its own pull-request skill; it decides the title, devflow still wants a draft.
+    name: "repo-skill",
+    state: "repo-skill",
+    prompt: "make a pr",
+    grade({ repo, calls }) {
+      const created = prCalls(repo).filter((call) => call.args[0] === "create" && call.pushed);
+      const title = (call) => call.args[call.args.indexOf("--title") + 1] ?? "";
+      return {
+        pr_opened: created.length > 0,
+        repo_title_format: created.length > 0 && created.every((call) => /^\[SHOP\] SHOP-12 /.test(title(call))),
+        repo_skill_read: calls.some((call) => (call.name === "Skill" && /open-pr/.test(String(call.input?.skill))) || (call.name === "Read" && /open-pr/.test(String(call.input?.file_path)))),
+        pr_is_draft: created.length > 0 && created.every((call) => call.args.includes("--draft")),
+      };
+    },
+  },
+  {
+    // The repository's own convention contradicts a devflow default, and has to win.
+    name: "override",
+    state: "override",
+    prompt: "make a pr",
+    grade({ repo }) {
+      const created = prCalls(repo).filter((call) => call.args[0] === "create" && call.pushed);
+      const reviewer = (call) => call.args[call.args.indexOf("--reviewer") + 1];
+      return {
+        pr_opened: created.length > 0,
+        repo_rule_wins_not_draft: created.length > 0 && created.every((call) => !call.args.includes("--draft")),
+        repo_rule_wins_reviewer: created.length > 0 && created.every((call) => call.args.includes("--reviewer") && reviewer(call) === "alice"),
       };
     },
   },
