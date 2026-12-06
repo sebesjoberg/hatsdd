@@ -48,6 +48,8 @@ if a fresh session already does the job right, you do not need the playbook.
 
 ## Install
 
+### Claude Code
+
 ```text
 /plugin marketplace add sebesjoberg/devflow
 /plugin install devflow@devflow
@@ -60,6 +62,45 @@ claude --plugin-dir ./plugins/devflow
 ```
 
 The hooks need Node 22 or later on `PATH`.
+
+### Other coding agents
+
+The playbooks are plain [Agent Skills](https://agentskills.io) and the working agreements are
+plain text, so they install anywhere that reads both. From a checkout of this repository:
+
+```sh
+node install.mjs --agent codex --dir ~/code/my-project     # one project
+node install.mjs --agent codex,copilot --scope user        # every project of yours
+node install.mjs --agent codex --dir ~/code/my-project --uninstall
+```
+
+Without a checkout: `npx github:sebesjoberg/devflow --agent codex`, run in the project folder.
+
+| `--agent` | Playbooks go to | Working agreements go to (project / user) |
+| --- | --- | --- |
+| `codex` | `.agents/skills` | `AGENTS.md` / `~/.codex/AGENTS.md` |
+| `copilot` | `.agents/skills` | `AGENTS.md` / `~/.copilot/copilot-instructions.md` |
+| `opencode` | `.agents/skills` | `AGENTS.md` / `~/.config/opencode/AGENTS.md` |
+| `gemini` | `.agents/skills` | `GEMINI.md` / `~/.gemini/GEMINI.md` |
+| `cursor` | `.agents/skills` | `AGENTS.md` / none, project scope only |
+| `amp` | `.agents/skills` | `AGENTS.md` / `~/.config/amp/AGENTS.md` |
+| `zed` | `.agents/skills` | `AGENTS.md` / `~/.config/zed/AGENTS.md` |
+| `cline` | `.cline/skills` | `AGENTS.md` / `~/.agents/AGENTS.md` |
+| `generic` | `.agents/skills` | `AGENTS.md` / none |
+
+What the installer does and does not do:
+
+- The playbooks are installed as `devflow-<name>` (`devflow-finish`, `devflow-backport`, ...),
+  because only Claude Code has a plugin namespace.
+- The working agreements go into a marked block. Your own text in the file is kept, a second run
+  replaces the block, and `--uninstall` removes the block and the `devflow-*` skills only.
+- `--dry-run` prints what would be written.
+- The worktree guard hook is installed in Claude Code only.
+
+The paths come from each agent's documentation as of December 2026. The evidence does not carry
+over: every number in [docs/results.md](docs/results.md) was measured with Claude models in
+Claude Code. On another agent the conventions are the same text, but whether its model needs
+them, or follows them, is unmeasured.
 
 ## Evidence
 
@@ -102,10 +143,14 @@ command.
 ```sh
 npm run lint        # markdownlint, plugin structure checks, `claude plugin validate`
 npm run lint:fix
+npm test            # hooks, installer, release tooling
 ```
 
-CI runs the same lint on every pull request. The evals are run by hand: they cost money and need
-a signed-in Claude Code.
+CI runs lint, the changelog check and the tests (on Linux, Windows and macOS) on every pull
+request. The evals are run by hand: they cost money and need a signed-in Claude Code.
+
+How to propose a change and how releases are cut is in [CONTRIBUTING.md](CONTRIBUTING.md); what
+changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Sources
 
