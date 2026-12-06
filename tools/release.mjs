@@ -33,7 +33,21 @@ writeFileSync(changelogPath, changelog.replace("## [Unreleased]", `## [Unrelease
 const manifestPath = resolve(root, "plugins", "devflow", ".claude-plugin", "plugin.json");
 writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace(`"version": "${current}"`, `"version": "${next}"`));
 
-git("add", "CHANGELOG.md", manifestPath);
+// package.json carries the same version, for installs with npx.
+const setVersion = (file, edit) => {
+  const path = resolve(root, file);
+  const json = JSON.parse(readFileSync(path, "utf8"));
+  edit(json);
+  writeFileSync(path, JSON.stringify(json, null, 2) + "\n");
+  return path;
+};
+const packagePath = setVersion("package.json", (json) => (json.version = next));
+const lockPath = setVersion("package-lock.json", (json) => {
+  json.version = next;
+  json.packages[""].version = next;
+});
+
+git("add", "CHANGELOG.md", manifestPath, packagePath, lockPath);
 git("commit", "-q", "-m", `Release ${next}`);
 git("tag", "-a", `v${next}`, "-m", `devflow ${next}`);
 console.log(`Released ${current} -> ${next} locally. Publish with:\n  git push --follow-tags`);

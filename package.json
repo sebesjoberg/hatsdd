@@ -1,6 +1,13 @@
 {
+  "name": "devflow",
+  "version": "0.1.0",
   "private": true,
-  "description": "Dev tooling only: pins the linters and runs the checks CI runs.",
+  "description": "A measured working method for coding agents: playbooks, working agreements and the evals behind them.",
+  "files": [
+    "install.mjs",
+    "plugins/devflow/context",
+    "plugins/devflow/skills"
+  ],
   "type": "module",
   "bin": {
     "devflow": "install.mjs"

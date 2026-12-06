@@ -40,6 +40,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (command === "check") {
     const tagAt = args.indexOf("--tag");
     const problems = check(changelog, pluginVersion(), tagAt === -1 ? undefined : args[tagAt + 1]);
+    const packageVersion = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version;
+    if (packageVersion !== pluginVersion()) problems.push(`package.json version ${packageVersion} differs from plugin.json version ${pluginVersion()}`);
     if (problems.length) {
       console.error(problems.join("\n"));
       process.exit(1);
