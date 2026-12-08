@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const pluginDir = join(root, "plugins", "devflow");
+const pluginDir = root;
 const problems = [];
 const fail = (file, message) => problems.push(`${file.replace(root, ".").replaceAll("\\", "/")}: ${message}`);
 
@@ -85,7 +85,7 @@ for (const name of ["hooks/hooks.json"]) {
 
 const cli = spawnSync("claude", ["--version"], { encoding: "utf8" });
 if (cli.status === 0) {
-  for (const target of [root, pluginDir]) {
+  for (const target of [root]) {
     const result = spawnSync("claude", ["plugin", "validate", target], { encoding: "utf8" });
     if (result.status !== 0) fail(target, `claude plugin validate failed:\n${(result.stdout + result.stderr).trim()}`);
   }

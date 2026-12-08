@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const hook = fileURLToPath(new URL("../plugins/devflow/hooks/guard-worktree.mjs", import.meta.url));
+const hook = fileURLToPath(new URL("../hooks/guard-worktree.mjs", import.meta.url));
 let root;
 let main;
 let linked;

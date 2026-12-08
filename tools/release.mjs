@@ -30,7 +30,7 @@ if (!section(changelog, "Unreleased")) stop("[Unreleased] is empty: nothing to r
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(changelogPath, changelog.replace("## [Unreleased]", `## [Unreleased]\n\n## [${next}] - ${today}`));
 
-const manifestPath = resolve(root, "plugins", "devflow", ".claude-plugin", "plugin.json");
+const manifestPath = resolve(root, ".claude-plugin", "plugin.json");
 writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace(`"version": "${current}"`, `"version": "${next}"`));
 
 // package.json carries the same version, for installs with npx.

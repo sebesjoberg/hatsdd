@@ -7,13 +7,13 @@ removes text needs the opposite: the cases still pass without it.
 
 ## Changing what the plugin says
 
-1. Write or pick the case in `evals/cases.mjs` (behaviour) or `plugins/devflow/evals/` (routing).
+1. Write or pick the case in `bench/cases.mjs` (behaviour) or `evals/` (routing).
 2. Run it without the plugin: `npm run eval -- --variants none --cases <case>`. If it passes,
    the change is not needed.
 3. Make the change, then run `npm run eval -- --variants none,devflow --cases <case>` on both
-   models. To test one part, add a variant to `evals/variants.json`.
+   models. To test one part, add a variant to `bench/variants.json`.
 4. Add a line under `[Unreleased]` in `CHANGELOG.md`. CI fails a pull request that changes
-   `plugins/` or the installer without one.
+   the plugin or the installer without one.
 5. Update `docs/results.md` when a number in it changed.
 
 Eval runs start real model sessions and cost money: about 0.07 USD a run on Sonnet and 0.18 USD

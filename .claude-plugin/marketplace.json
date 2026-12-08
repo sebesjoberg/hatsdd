@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "devflow",
-      "source": "./plugins/devflow",
+      "source": "./",
       "description": "Playbooks and rules for ticket-driven development: work item, backport, finishing a branch, investigation, review. Every rule is kept only if an eval shows it changes behaviour.",
       "category": "development"
     }

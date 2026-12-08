@@ -58,7 +58,7 @@ if a fresh session already does the job right, you do not need the playbook.
 Or load a checkout for one session:
 
 ```sh
-claude --plugin-dir ./plugins/devflow
+claude --plugin-dir .
 ```
 
 The hooks need Node 22 or later on `PATH`.
@@ -106,19 +106,19 @@ them, or follows them, is unmeasured.
 
 Results of the last full run are in [docs/results.md](docs/results.md). Two kinds of eval:
 
-- **Behaviour** (`evals/`). Each case builds a small git repository in a known state, sends one
+- **Behaviour** (`bench/`). Each case builds a small git repository in a known state, sends one
   short prompt to a headless session and grades the repository and the transcript afterwards with
   plain code: is the pull request a draft, did the tests run after the last edit, did the edit
   land in the right checkout. The same case runs on several models, with no plugin and with
   variants of the plugin in which one hook or one group of rules is switched off.
-- **Routing** (`plugins/devflow/evals/`). Cases for `claude plugin eval` that check a short
+- **Routing** (`bench/`). Cases for `claude plugin eval` that check a short
   prompt fires the right skill, and that an unrelated question fires none.
 
 ```sh
 npm ci
-node evals/run.mjs --models sonnet,opus --variants none,devflow --runs 3
-node evals/run.mjs --cases worktree --variants none,guard-only,context-only,devflow --runs 3
-claude plugin eval plugins/devflow --ablation none --model sonnet
+node bench/run.mjs --models sonnet,opus --variants none,devflow --runs 3
+node bench/run.mjs --cases worktree --variants none,guard-only,context-only,devflow --runs 3
+claude plugin eval . --ablation none --model sonnet
 ```
 
 A behaviour run starts real sessions that can run shell commands in a temporary folder, on your
@@ -134,7 +134,7 @@ your own settings, plugins and instruction files, so they measure the plugin and
 3. Run the case with and without the change, three runs or more per model.
 4. Keep the change only if the numbers move. Record the result in `docs/results.md`.
 
-Variants are declared in `evals/variants.json` as edits to a copy of the plugin (delete a path,
+Variants are declared in `bench/variants.json` as edits to a copy of the plugin (delete a path,
 replace a sentence, drop a hook), so "what happens if I remove this line" is one entry and one
 command.
 

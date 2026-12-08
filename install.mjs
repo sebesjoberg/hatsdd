@@ -14,7 +14,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const plugin = join(dirname(fileURLToPath(import.meta.url)), "plugins", "devflow");
+const plugin = dirname(fileURLToPath(import.meta.url));
 const START = "<!-- devflow:start (managed by devflow install; edit outside these markers) -->";
 const END = "<!-- devflow:end -->";
 

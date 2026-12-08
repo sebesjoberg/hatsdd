@@ -1,6 +1,6 @@
 // Runs behaviour cases against plugin variants and models, and prints a pass-rate table.
 //
-//   node evals/run.mjs --models sonnet,opus --variants none,devflow,no-context --runs 3 --cases bugfix,finish
+//   node bench/run.mjs --models sonnet,opus --variants none,devflow,no-context --runs 3 --cases bugfix,finish
 //
 // Each run is one
 // headless `claude -p` child in a fresh fixture repository, with the user's own settings left out.
@@ -40,7 +40,9 @@ writeFileSync(isolation, JSON.stringify({ claudeMdExcludes: ["**/.claude/CLAUDE.
 
 // A variant is `none`, or a name from variants.json: the plugin with a few edits applied, so one
 // rule or hook can be switched off and its effect measured.
-const pluginSource = resolve(import.meta.dirname, "..", "plugins", "devflow");
+// The repository root is the plugin; only the parts a session loads are copied into a variant.
+const pluginSource = resolve(import.meta.dirname, "..");
+const pluginParts = [".claude-plugin", "skills", "hooks", "context"];
 const variantSpecs = JSON.parse(readFileSync(new URL("./variants.json", import.meta.url), "utf8"));
 
 function buildVariant(name) {
@@ -48,7 +50,8 @@ function buildVariant(name) {
   const spec = variantSpecs[name];
   if (!spec) throw new Error(`unknown variant "${name}"; known: none, ${Object.keys(variantSpecs).join(", ")}`);
   const dir = join(workRoot, "variants", name, "devflow");
-  cpSync(pluginSource, dir, { recursive: true });
+  for (const part of pluginParts) cpSync(join(pluginSource, part), join(dir, part), { recursive: true });
+  rmSync(join(dir, ".claude-plugin", "marketplace.json"), { force: true });
   for (const path of spec.delete ?? []) rmSync(join(dir, path), { recursive: true, force: true });
   for (const edit of spec.replace ?? []) {
     const file = join(dir, edit.file);

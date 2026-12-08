@@ -3,5 +3,5 @@
   "globs": ["**/*.md"],
   "gitignore": true,
   // Eval prompts and graders are data for `claude plugin eval`, not documents.
-  "ignores": ["plugins/devflow/evals/**"]
+  "ignores": ["evals/**"]
 }

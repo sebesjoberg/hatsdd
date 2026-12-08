@@ -2,7 +2,7 @@
 
 Run on 2026-12-14 with Claude Code 2.1.346, models `sonnet` (claude-sonnet-5-5) and `opus`.
 Every cell is passes out of 3 runs, so read a 3/3 against a 0/3 as a real difference and a 2/3
-against a 3/3 as noise. The harness, the cases and the graders are in [`evals/`](../evals).
+against a 3/3 as noise. The harness, the cases and the graders are in [`bench/`](../bench).
 
 ## Where the plugin changes behaviour
 
@@ -66,7 +66,7 @@ repository in 3 of 3 runs each.
 
 ## Which part does the work
 
-The plugin was run with parts switched off (`evals/variants.json`): the working agreements only,
+The plugin was run with parts switched off (`bench/variants.json`): the working agreements only,
 the skills only, and both.
 
 | Effect | Agreements only | Skills only | Both |
@@ -82,7 +82,7 @@ other.
 
 ## Routing
 
-`claude plugin eval plugins/devflow --ablation none`, 2 runs per case: all 6 cases pass on both
+`claude plugin eval . --ablation none`, 2 runs per case: all 6 cases pass on both
 models. "fix this cp" fires `backport`, "make a pr" fires `finish`, a ticket with "go ahead" fires
 `work-item`, a customer report fires `investigate`, a request for a thorough review fires
 `panel-review`, and a plain git question fires none of them.

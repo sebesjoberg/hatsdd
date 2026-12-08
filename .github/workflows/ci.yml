@@ -53,6 +53,6 @@ jobs:
       - name: A change to what ships needs a line under [Unreleased]
         run: |
           changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
-          if echo "$changed" | grep -qE '^(plugins/|install\.mjs)'; then
-            echo "$changed" | grep -qx 'CHANGELOG.md' || { echo "::error::plugins/ or the installer changed but CHANGELOG.md did not"; exit 1; }
+          if echo "$changed" | grep -qE '^(skills/|hooks/|context/|install\.mjs|opencode/|gemini-extension\.json|GEMINI\.md|\.[a-z]+-plugin/)'; then
+            echo "$changed" | grep -qx 'CHANGELOG.md' || { echo "::error::the plugin or the installer changed but CHANGELOG.md did not"; exit 1; }
           fi

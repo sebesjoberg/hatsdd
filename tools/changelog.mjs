@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(import.meta.dirname, "..");
 
 export function pluginVersion() {
-  return JSON.parse(readFileSync(resolve(root, "plugins", "devflow", ".claude-plugin", "plugin.json"), "utf8")).version;
+  return JSON.parse(readFileSync(resolve(root, ".claude-plugin", "plugin.json"), "utf8")).version;
 }
 
 /** The body of one `## [name]` section, without its heading. Null when the section is missing. */

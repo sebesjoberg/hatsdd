@@ -5,8 +5,8 @@
   "description": "A measured working method for coding agents: playbooks, working agreements and the evals behind them.",
   "files": [
     "install.mjs",
-    "plugins/devflow/context",
-    "plugins/devflow/skills"
+    "context",
+    "skills"
   ],
   "type": "module",
   "bin": {
@@ -18,7 +18,7 @@
     "lint:md": "markdownlint-cli2",
     "lint:plugin": "node tools/check-plugin.mjs",
     "test": "node --test \"tests/*.test.mjs\"",
-    "eval": "node evals/run.mjs",
+    "eval": "node bench/run.mjs",
     "release": "node tools/release.mjs"
   },
   "devDependencies": {
