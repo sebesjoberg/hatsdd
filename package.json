@@ -1,16 +1,19 @@
 {
-  "name": "devflow",
+  "name": "hatsdd",
   "version": "0.1.0",
   "private": true,
   "description": "A measured working method for coding agents: playbooks, working agreements and the evals behind them.",
   "files": [
     "install.mjs",
+    ".opencode",
     "context",
+    "hooks",
     "skills"
   ],
   "type": "module",
+  "main": ".opencode/plugins/hatsdd.js",
   "bin": {
-    "devflow": "install.mjs"
+    "hatsdd": "install.mjs"
   },
   "scripts": {
     "lint": "npm run lint:md && npm run lint:plugin",

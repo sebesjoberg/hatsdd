@@ -18,6 +18,10 @@ if (args.includes("--help") || args.includes("-h")) {
   console.log("no pull requests found");
 } else if (tool === "gh" && /^repo view/.test(line)) {
   console.log(JSON.stringify({ name: "shop", defaultBranchRef: { name: "main" } }));
+} else if (tool === "az" && args[0] === "repos" && !["pr", "list", "show", "ref", "policy"].includes(args[1])) {
+  // Like the real CLI: an unknown subcommand is an error, not a silent success.
+  console.error(`az: '${args[1]}' is not in the 'az repos' command group. See 'az repos --help'.`);
+  process.exit(2);
 } else if (tool === "az" && /^repos pr create/.test(line)) {
   console.log(JSON.stringify({ pullRequestId: 7, isDraft: args.includes("--draft"), url: "https://ado.example.invalid/DefaultCollection/Shop/_git/shop/pullrequest/7" }));
 } else if (tool === "az" && /^(account show|devops configure|repos pr list|extension)/.test(line)) {

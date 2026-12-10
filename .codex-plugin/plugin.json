@@ -1,0 +1,18 @@
+{
+  "name": "hatsdd",
+  "version": "0.1.0",
+  "description": "Hats driven development: one agent, a hat for each job in a development team, and playbooks kept only if an eval shows they change behaviour.",
+  "author": {
+    "name": "sebesjoberg"
+  },
+  "repository": "https://github.com/sebesjoberg/hatsdd",
+  "keywords": ["workflow", "playbook", "backport", "pull-request", "review"],
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "HatsDD",
+    "shortDescription": "Measured playbooks for team workflows",
+    "developerName": "sebesjoberg",
+    "category": "Developer Tools"
+  }
+}

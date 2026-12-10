@@ -17,7 +17,8 @@ The request covers the whole chain; run it without asking between steps.
    it at this point; a pull-request skill decides the tool, the title and the body. Built-in
    review skills are not part of this chain.
 4. **Commit** everything that belongs to the change, with a message that names the ticket.
-5. **Push** with `git push -u origin HEAD:refs/heads/<branch>`, both sides spelled out. A
+5. **Push** the branch under the name it already has, both sides spelled out:
+   `git push -u origin HEAD:refs/heads/<current branch name>`. A
    branch created from a remote ref has that ref as its upstream, and depending on
    `push.default` both `git push` and `git push -u origin <branch>` then update the base branch
    instead.

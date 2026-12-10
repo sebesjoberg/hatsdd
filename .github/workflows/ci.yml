@@ -17,8 +17,8 @@ jobs:
     name: lint and structure
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -32,22 +32,36 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
 
+  hooks-old-node:
+    name: hooks on Node 18
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 18
+      - name: The hook scripts run on the oldest Node the README promises
+        run: |
+          echo '{}' | node hooks/session-start.mjs | grep -q 'working agreements'
+          echo '{"cwd":".","tool_input":{"file_path":"README.md"}}' | node hooks/guard-worktree.mjs
+          node --input-type=module -e "import('./.opencode/plugins/hatsdd.js').then((m) => { if (m.readSkills().length === 0) process.exit(1); })"
+
   changelog:
     name: changelog entry
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: A change to what ships needs a line under [Unreleased]

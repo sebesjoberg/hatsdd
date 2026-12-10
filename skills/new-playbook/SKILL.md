@@ -2,7 +2,7 @@
 name: new-playbook
 description: >-
   Turn a loop the user repeats into a playbook of their own, kept only if it
-  changes what the model does. Run by hand with /devflow:new-playbook.
+  changes what the model does. Run by hand with /hatsdd:new-playbook.
 disable-model-invocation: true
 ---
 
@@ -13,8 +13,8 @@ step ends in something that can be checked.
 
 1. **The loop.** Ask what the user keeps typing and what keeps going wrong, in their own words.
    One job per playbook. Collect the two or three short prompts that should start it.
-2. **Baseline first.** Start a fresh session without the playbook (a subagent, or
-   `claude -p` in a scratch copy of the repository), give it one of those prompts, and look at
+2. **Baseline first.** Start a fresh session without the playbook (a new terminal, or
+   `claude -p`, in a scratch copy of the repository), give it one of those prompts, and look at
    what it does. Note only what it gets wrong. If it gets nothing wrong, say so and stop: the
    playbook is not needed.
 3. **Write it** for what the baseline got wrong, and nothing else:

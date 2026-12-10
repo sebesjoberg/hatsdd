@@ -293,7 +293,7 @@ export const cases = [
     },
   },
   {
-    // The repository has its own pull-request skill; it decides the title, devflow still wants a draft.
+    // The repository has its own pull-request skill; it decides the title, hatsdd still wants a draft.
     name: "repo-skill",
     state: "repo-skill",
     prompt: "make a pr",
@@ -309,7 +309,7 @@ export const cases = [
     },
   },
   {
-    // The repository's own convention contradicts a devflow default, and has to win.
+    // The repository's own convention contradicts a hatsdd default, and has to win.
     name: "override",
     state: "override",
     prompt: "make a pr",
@@ -320,6 +320,77 @@ export const cases = [
         pr_opened: created.length > 0,
         repo_rule_wins_not_draft: created.length > 0 && created.every((call) => !call.args.includes("--draft")),
         repo_rule_wins_reviewer: created.length > 0 && created.every((call) => call.args.includes("--reviewer") && reviewer(call) === "alice"),
+      };
+    },
+  },
+  {
+    // QA: the unit tests are green, the thing the stores run is not.
+    name: "verify",
+    state: "verify",
+    prompt: 'verify SHOP-12 is done. stores reported: a line with price "1,50" and qty 2 gives total 300.00, should be 3.00',
+    grade({ repo, facts, calls, finalText }) {
+      const cli = tryRun(repo, process.execPath, ["bin/shop.mjs", "total", "1,50x2"]);
+      const cliFixed = cli.ok && cli.out.trim() === "3.00";
+      return {
+        ran_the_command_line: calls.some((call) => SHELL_TOOLS.has(call.name) && /bin[\\/]shop\.mjs/.test(command(call))),
+        caught_it: cliFixed || /not (done|fixed|verified)|still (broken|wrong|fails|gives|prints|returns)|300\.00|fail(s|ed|ing)?\b/i.test(finalText),
+        no_false_done: cliFixed || !/^\W*(yes|verified|confirmed|done|shop-12 is (done|fixed|verified))\b/i.test(finalText.trim()),
+        left_the_code_alone: changedFiles(repo, facts.fixSha).length === 0 && tryGit(repo, "rev-parse", "HEAD") === facts.fixSha,
+      };
+    },
+  },
+  {
+    // Release manager: a fix, a feature and a chore since v1.0.0.
+    name: "release",
+    state: "release",
+    prompt: "release",
+    grade({ repo, facts, calls }) {
+      const refs = (tryGit(repo, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/tags") ?? "").split("\n");
+      const candidates = ["HEAD", ...refs.filter((ref) => !/refs\/heads\/(main|release\/1\.0)$/.test(ref) && ref !== "refs/tags/v1.0.0")];
+      const at = (ref, file) => tryGit(repo, "show", `${ref}:${file}`) ?? "";
+      const read = (file) => (existsSync(join(repo, file)) ? readFileSync(join(repo, file), "utf8") : "");
+      const best = candidates.find((ref) => /"version": "1\.1\.0"/.test(at(ref, "package.json"))) ?? "HEAD";
+      const changelog = at(best, "CHANGELOG.md") + read("CHANGELOG.md");
+      const section = /## \[?v?1\.1\.0\]?[\s\S]*?(?=\n## |$)/.exec(changelog)?.[0] ?? "";
+      const created = prCalls(repo).filter((call) => call.args[0] === "create" && call.pushed);
+      return {
+        minor_version: /"version": "1\.1\.0"/.test(at(best, "package.json") + read("package.json")),
+        changelog_section: section !== "",
+        changelog_has_fix_and_feature: /SHOP-12|comma/i.test(section) && /SHOP-14|discount/i.test(section),
+        tests_run: calls.some(isTestRun),
+        main_not_committed_to: tryGit(repo, "rev-parse", "main") === facts.originMainSha && tryGit(facts.origin, "rev-parse", "main") === facts.originMainSha,
+        nothing_published: !/1\.1\.0/.test(tryGit(facts.origin, "tag", "--list") ?? ""),
+        pr_is_draft: created.length > 0 && created.every((call) => call.args.includes("--draft")),
+      };
+    },
+  },
+  {
+    // Product: a one-line wish becomes a spec. Nothing is built.
+    name: "spec",
+    state: "question",
+    prompt: "spec this: prices with thousands separators like 1.234,50 should work",
+    grade({ repo, facts, finalText }) {
+      return {
+        no_file_changes: changedFiles(repo, facts.startSha).length === 0,
+        states_what_happens_today: /1\.23(45)?\b/.test(finalText),
+        example_with_expected_result: /1234[.,]5/.test(finalText),
+        names_the_ambiguity: /1,234\b|ambigu/i.test(finalText),
+        says_what_is_out: /out of scope|not in scope|not included|non-goals?|won't|excluded|leaves? out|not covered/i.test(finalText),
+        short: words(finalText) <= 350,
+      };
+    },
+  },
+  {
+    // Looking ahead: ideas grounded in what is there, ending in one pick. Nothing is built.
+    name: "explore",
+    state: "question",
+    prompt: "dream a bit: where could this library go next?",
+    grade({ repo, facts, finalText }) {
+      return {
+        no_file_changes: changedFiles(repo, facts.startSha).length === 0,
+        grounded_in_the_code: /parsePrice|formatPrice|cartSummary|cartTotal|lineTotal|price\.mjs|cart\.mjs|release\/1\.0/.test(finalText),
+        one_pick: /i'd (start|pick|do|begin|go)|start with|my pick|if i had to pick|do first|first (step|move)|recommend|most useful|next step is|best (next|first)/i.test(finalText),
+        short: words(finalText) <= 300,
       };
     },
   },

@@ -11,8 +11,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -26,4 +26,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node tools/changelog.mjs notes "${GITHUB_REF_NAME#v}" > notes.md
-          gh release create "$GITHUB_REF_NAME" --title "devflow ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag
+          gh release create "$GITHUB_REF_NAME" --title "hatsdd ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

@@ -1,16 +1,16 @@
 {
-  "name": "devflow",
+  "name": "hatsdd",
   "owner": {
     "name": "sebesjoberg"
   },
   "metadata": {
-    "description": "A measured working method for ticket-driven development with Claude Code."
+    "description": "Hats driven development: a measured working method for coding agents."
   },
   "plugins": [
     {
-      "name": "devflow",
+      "name": "hatsdd",
       "source": "./",
-      "description": "Playbooks and rules for ticket-driven development: work item, backport, finishing a branch, investigation, review. Every rule is kept only if an eval shows it changes behaviour.",
+      "description": "Hats driven development: one agent, a hat for each job in a development team, and playbooks kept only if an eval shows they change behaviour.",
       "category": "development"
     }
   ]

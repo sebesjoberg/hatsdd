@@ -1,5 +1,5 @@
 {
-  "devflow": {},
+  "hatsdd": {},
   "skills-only": { "dropHooks": ["SessionStart", "PreToolUse"] },
   "context-only": { "delete": ["skills"], "dropHooks": ["PreToolUse"] },
   "no-guard": { "dropHooks": ["PreToolUse"] },

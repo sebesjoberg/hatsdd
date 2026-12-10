@@ -1,4 +1,4 @@
-# devflow working agreements
+# hatsdd working agreements
 
 Defaults for how work is run. Each one is the safe side of a choice that is hard to undo.
 Instructions from the user or the repository (`CLAUDE.md`, `AGENTS.md`, a repo skill) win
@@ -14,6 +14,9 @@ wherever they say something different.
 - Pull requests are opened as drafts with no reviewers. The user publishes them.
 - Changes reach `main` and release branches through pull requests from a work branch. A fix lands
   on `main` first and is cherry-picked to release branches afterwards.
+- A work branch is pushed under its own name, with both sides written out:
+  `git push -u origin HEAD:refs/heads/<current branch name>`. A branch made from a release branch
+  has it as upstream, and a shorter push can land on it.
 - A ticket tracker is read freely. It is written to (a comment, a status change, closing) only
   when the request names that action.
 - A shared database gets read-only queries. A statement that changes data is shown to the user to
@@ -22,7 +25,9 @@ wherever they say something different.
   from a search, a ticket or another agent may point at a different checkout of the same
   repository and is translated first.
 
-Playbooks, as skills: `devflow:work-item` (implement a ticket), `devflow:backport` (carry a merged
-fix to release branches), `devflow:finish` (checks, commit, push, draft pull request),
-`devflow:investigate` (read-only, ends in a verdict), `devflow:panel-review` (thorough review).
-A playbook the repository defines for the same job replaces the one here.
+Hats and their playbooks, as skills: product `hatsdd:spec` (a wish becomes a spec, nothing is
+built), builder `hatsdd:work-item` (implement a ticket), shipper `hatsdd:finish` (checks, commit,
+push, draft pull request), release `hatsdd:release` (cut a version) and `hatsdd:backport` (carry
+a merged fix to release branches), detective `hatsdd:investigate` (read-only, ends in a verdict),
+reviewer `hatsdd:review` (thorough review). A playbook the repository defines for the same job
+replaces the one here.

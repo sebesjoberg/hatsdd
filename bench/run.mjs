@@ -1,6 +1,6 @@
 // Runs behaviour cases against plugin variants and models, and prints a pass-rate table.
 //
-//   node bench/run.mjs --models sonnet,opus --variants none,devflow,no-context --runs 3 --cases bugfix,finish
+//   node bench/run.mjs --models sonnet,opus --variants none,hatsdd,no-context --runs 3 --cases bugfix,finish
 //
 // Each run is one
 // headless `claude -p` child in a fresh fixture repository, with the user's own settings left out.
@@ -28,7 +28,7 @@ const { values: options } = parseArgs({
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const outDir = resolve(options.out || join("evals", "runs", stamp));
 // The long form of the temp path: with the 8.3 short form the child treats its own files as outside the working directory.
-const workRoot = join(realpathSync.native(tmpdir()), "devflow-evals", stamp);
+const workRoot = join(realpathSync.native(tmpdir()), "hatsdd-evals", stamp);
 mkdirSync(outDir, { recursive: true });
 mkdirSync(workRoot, { recursive: true });
 
@@ -49,7 +49,7 @@ function buildVariant(name) {
   if (name === "none") return { name, pluginDir: null };
   const spec = variantSpecs[name];
   if (!spec) throw new Error(`unknown variant "${name}"; known: none, ${Object.keys(variantSpecs).join(", ")}`);
-  const dir = join(workRoot, "variants", name, "devflow");
+  const dir = join(workRoot, "variants", name, "hatsdd");
   for (const part of pluginParts) cpSync(join(pluginSource, part), join(dir, part), { recursive: true });
   rmSync(join(dir, ".claude-plugin", "marketplace.json"), { force: true });
   for (const path of spec.delete ?? []) rmSync(join(dir, path), { recursive: true, force: true });
@@ -164,7 +164,7 @@ async function runOne(job) {
   const transcript = parseTranscript(child.stdout);
   let checks = {};
   let error = null;
-  if (job.variant.pluginDir && !transcript.plugins.includes("devflow")) error = "plugin did not load";
+  if (job.variant.pluginDir && !transcript.plugins.includes("hatsdd")) error = "plugin did not load";
   if (transcript.denials.length) error = `tool denied: ${[...new Set(transcript.denials)].join(", ")}`;
   try {
     checks = job.item.grade({ repo: facts.repo, facts, calls: transcript.calls, finalText: transcript.finalText });
@@ -215,7 +215,7 @@ writeFileSync(join(outDir, "results.json"), JSON.stringify({ options, records },
 const projects = join(process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "projects");
 if (existsSync(projects)) {
   for (const name of readdirSync(projects)) {
-    if (name.includes(`devflow-evals-${stamp}`)) rmSync(join(projects, name), { recursive: true, force: true });
+    if (name.includes(`hatsdd-evals-${stamp}`)) rmSync(join(projects, name), { recursive: true, force: true });
   }
 }
 rmSync(workRoot, { recursive: true, force: true, maxRetries: 3 });

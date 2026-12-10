@@ -9,6 +9,9 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
 
+// Every manifest that states the version; the release script sets them and the check compares them.
+export const VERSION_FILES = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", "package.json"];
+
 export function pluginVersion() {
   return JSON.parse(readFileSync(resolve(root, ".claude-plugin", "plugin.json"), "utf8")).version;
 }
@@ -40,8 +43,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (command === "check") {
     const tagAt = args.indexOf("--tag");
     const problems = check(changelog, pluginVersion(), tagAt === -1 ? undefined : args[tagAt + 1]);
-    const packageVersion = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version;
-    if (packageVersion !== pluginVersion()) problems.push(`package.json version ${packageVersion} differs from plugin.json version ${pluginVersion()}`);
+    for (const file of VERSION_FILES) {
+      const version = JSON.parse(readFileSync(resolve(root, file), "utf8")).version;
+      if (version !== pluginVersion()) problems.push(`${file} has version ${version}, .claude-plugin/plugin.json has ${pluginVersion()}`);
+    }
     if (problems.length) {
       console.error(problems.join("\n"));
       process.exit(1);

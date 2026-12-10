@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:devflow:)?backport"'
+input_match: '"skill"\s*:\s*"(?:hatsdd:)?backport"'
 ---

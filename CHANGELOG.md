@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to devflow are recorded here. The format follows
+All notable changes to HatsDD are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/): a change to what a playbook or a working agreement
 tells the agent to do is at least a minor version.
@@ -9,19 +9,31 @@ tells the agent to do is at least a minor version.
 
 ### Added
 
+- Hats: the playbooks are organised by the job they do in a team (product, builder, qa, shipper,
+  release, detective, reviewer, dreamer). `/hatsdd:hat <name>` holds one for the session.
+- Playbooks `spec` (a wish becomes a spec, nothing is built) and `release` (version, changelog,
+  pull request; the tag follows the merge).
+- Commands `duck`, `eli5`, `tldr`, `handoff` and `challenge`.
+- Native plugin files for Codex, Cursor and OpenCode; Copilot CLI installs the Claude Code
+  plugin. `install.mjs` covers Gemini CLI, Amp, Zed, Cline and others.
 - `new-playbook`: turns a loop the user repeats into a playbook of their own, baseline first.
-- Eval cases for a GitHub origin, an Azure DevOps origin, a repository with its own pull-request
-  skill, and a repository rule that contradicts a default.
-- `install.mjs`: installs the playbooks and the working agreements into Codex, Copilot, OpenCode,
-  Gemini CLI, Cursor, Amp, Zed and Cline, per project or per user, with `--uninstall`.
-- `docs/thinking.md`: why the plugin is built the way it is.
-- Changelog, release tooling and a release workflow; CI on Linux, Windows and macOS.
+- A wiki under `docs/` with a page for each part.
+- Changelog, release tooling and a release workflow; CI on Linux and Windows, and the hooks on
+  Node 18.
 
 ### Changed
 
+- Renamed from devflow to HatsDD. Skills are now `hatsdd:<name>`, and the override variable is
+  `HATSDD_ALLOW_CROSS_TREE`.
+- The repository root is the plugin. The behaviour harness moved to `bench/`, with its results
+  in `bench/RESULTS.md`.
+- The safe push form is part of the working agreements, so it holds when `finish` does not
+  start. The branch is pushed under the name it already has.
 - The working agreements are defaults for any user. A ticket tracker and a shared database are
   written to when the request names that action, instead of never.
+- `panel-review` is now `review`: three passes in the session, or with subagents when asked.
 - `finish` defers to a pull-request skill defined by the repository or the user.
+- The hooks need Node 18, not 22.
 
 ## [0.1.0] - 2026-12-06
 
@@ -32,4 +44,4 @@ tells the agent to do is at least a minor version.
 - Worktree guard: a `PreToolUse` hook that blocks an edit in the main checkout from a session in
   a linked worktree.
 - Behaviour eval harness with eleven cases, routing cases for `claude plugin eval`, and the first
-  results in `docs/results.md`.
+  results in `bench/RESULTS.md`.

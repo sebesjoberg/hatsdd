@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { pluginVersion, section } from "./changelog.mjs";
+import { VERSION_FILES, pluginVersion, section } from "./changelog.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
@@ -30,24 +30,26 @@ if (!section(changelog, "Unreleased")) stop("[Unreleased] is empty: nothing to r
 const today = new Date().toISOString().slice(0, 10);
 writeFileSync(changelogPath, changelog.replace("## [Unreleased]", `## [Unreleased]\n\n## [${next}] - ${today}`));
 
-const manifestPath = resolve(root, ".claude-plugin", "plugin.json");
-writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace(`"version": "${current}"`, `"version": "${next}"`));
-
-// package.json carries the same version, for installs with npx.
+// Every manifest states the version, and so does the lock file.
 const setVersion = (file, edit) => {
   const path = resolve(root, file);
-  const json = JSON.parse(readFileSync(path, "utf8"));
+  const text = readFileSync(path, "utf8");
+  const json = JSON.parse(text);
   edit(json);
-  writeFileSync(path, JSON.stringify(json, null, 2) + "\n");
+  const short = (match) => match.replace(/\s+/g, " ").replace("[ ", "[").replace(" ]", "]");
+  // Keep short string arrays on one line, as the manifests are written.
+  writeFileSync(path, JSON.stringify(json, null, 2).replace(/\[\n\s+"[^\]{}]*?\]/g, (match) => (short(match).length < 100 && !file.startsWith("package") ? short(match) : match)) + "\n");
   return path;
 };
-const packagePath = setVersion("package.json", (json) => (json.version = next));
-const lockPath = setVersion("package-lock.json", (json) => {
-  json.version = next;
-  json.packages[""].version = next;
-});
+const paths = VERSION_FILES.map((file) => setVersion(file, (json) => (json.version = next)));
+paths.push(
+  setVersion("package-lock.json", (json) => {
+    json.version = next;
+    json.packages[""].version = next;
+  }),
+);
 
-git("add", "CHANGELOG.md", manifestPath, packagePath, lockPath);
+git("add", "CHANGELOG.md", ...paths);
 git("commit", "-q", "-m", `Release ${next}`);
-git("tag", "-a", `v${next}`, "-m", `devflow ${next}`);
+git("tag", "-a", `v${next}`, "-m", `hatsdd ${next}`);
 console.log(`Released ${current} -> ${next} locally. Publish with:\n  git push --follow-tags`);

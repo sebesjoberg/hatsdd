@@ -2,7 +2,7 @@
 name: reflect
 description: >-
   Turn what went wrong in this session into a change that prevents it next
-  time. Run by hand with /devflow:reflect.
+  time. Run by hand with /hatsdd:reflect.
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ disable-model-invocation: true
    1. a lint, a test, a hook or a type that makes the mistake fail;
    2. the repository's `AGENTS.md`, style guide or a repo skill, where colleagues and subagents
       read it too;
-   3. a devflow rule, after an eval case shows the rule changes behaviour;
+   3. a hatsdd rule, after an eval case shows the rule changes behaviour;
    4. personal memory, for what is true only for this user.
 4. **A lesson that came back** despite already being written down moves one step up the ladder;
    the form it had is the form that failed.

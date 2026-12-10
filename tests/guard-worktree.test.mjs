@@ -26,7 +26,7 @@ function run(cwd, filePath, env = {}) {
 }
 
 before(() => {
-  root = realpathSync.native(mkdtempSync(join(tmpdir(), "devflow-guard-")));
+  root = realpathSync.native(mkdtempSync(join(tmpdir(), "hatsdd-guard-")));
   main = join(root, "repo");
   linked = join(root, "repo-ticket");
   git(root, "init", "-q", "-b", "main", main);
@@ -61,7 +61,7 @@ test("allows a file outside every checkout", () => {
 });
 
 test("allows everything when the override is set", () => {
-  assert.equal(run(linked, join(main, "a.txt"), { DEVFLOW_ALLOW_CROSS_TREE: "1" }), null);
+  assert.equal(run(linked, join(main, "a.txt"), { HATSDD_ALLOW_CROSS_TREE: "1" }), null);
 });
 
 test("allows when the directory is not a git repository", () => {

@@ -1,5 +1,5 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"(?:devflow:)?finish"'
+input_match: '"skill"\s*:\s*"(?:hatsdd:)?finish"'
 ---

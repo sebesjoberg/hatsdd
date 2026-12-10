@@ -7,7 +7,7 @@ import { AGENTS, apply, block, plan, withBlock } from "../install.mjs";
 
 const quiet = { log() {} };
 const sandbox = () => {
-  const root = mkdtempSync(join(tmpdir(), "devflow-install-"));
+  const root = mkdtempSync(join(tmpdir(), "hatsdd-install-"));
   return { projectDir: join(root, "project"), home: join(root, "home") };
 };
 
@@ -15,19 +15,19 @@ test("a project install writes the playbooks as prefixed skills and the agreemen
   const dirs = sandbox();
   apply(plan({ agents: ["codex"], scope: "project", ...dirs }), quiet);
   const skills = readdirSync(join(dirs.projectDir, ".agents", "skills"));
-  assert.ok(skills.includes("devflow-finish") && skills.includes("devflow-backport"));
-  const skill = readFileSync(join(dirs.projectDir, ".agents", "skills", "devflow-finish", "SKILL.md"), "utf8");
-  assert.match(skill, /^name: devflow-finish$/m);
+  assert.ok(skills.includes("hatsdd-finish") && skills.includes("hatsdd-backport"));
+  const skill = readFileSync(join(dirs.projectDir, ".agents", "skills", "hatsdd-finish", "SKILL.md"), "utf8");
+  assert.match(skill, /^name: hatsdd-finish$/m);
   const agents = readFileSync(join(dirs.projectDir, "AGENTS.md"), "utf8");
-  assert.match(agents, /devflow working agreements/);
-  assert.match(agents, /`devflow-finish`/);
-  assert.doesNotMatch(agents, /devflow:finish/);
+  assert.match(agents, /hatsdd working agreements/);
+  assert.match(agents, /`hatsdd-finish`/);
+  assert.doesNotMatch(agents, /hatsdd:finish/);
 });
 
 test("the block is added below existing instructions and those are kept", () => {
   const out = withBlock("# My project\n\nUse tabs.\n", block());
-  assert.ok(out.startsWith("# My project\n\nUse tabs.\n\n<!-- devflow:start"));
-  assert.ok(out.endsWith("<!-- devflow:end -->\n"));
+  assert.ok(out.startsWith("# My project\n\nUse tabs.\n\n<!-- hatsdd:start"));
+  assert.ok(out.endsWith("<!-- hatsdd:end -->\n"));
 });
 
 test("a second install replaces the block instead of adding another", () => {
@@ -35,12 +35,12 @@ test("a second install replaces the block instead of adding another", () => {
   const stale = once.replace("Pull requests are opened as drafts", "OLD TEXT");
   const twice = withBlock(stale, block());
   assert.equal(twice, once);
-  assert.equal(twice.split("devflow:start").length, 2);
+  assert.equal(twice.split("hatsdd:start").length, 2);
 });
 
 test("text after the block survives a reinstall", () => {
   const edited = withBlock("# Mine\n", block()) + "\n## Later section\n";
-  assert.match(withBlock(edited, block()), /devflow:end -->\n\n## Later section\n$/);
+  assert.match(withBlock(edited, block()), /hatsdd:end -->\n\n## Later section\n$/);
 });
 
 test("a file with Windows line endings keeps them", () => {

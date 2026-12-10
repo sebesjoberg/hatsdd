@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Installs devflow into coding agents other than Claude Code (which installs it as a plugin).
+// Installs hatsdd into coding agents other than Claude Code (which installs it as a plugin).
 //
 //   node install.mjs --agent codex                    into the project in the current folder
 //   node install.mjs --agent codex,copilot --scope user   for every project of this user
@@ -13,10 +13,11 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { sessionContext } from "./hooks/lib/context.mjs";
 
 const plugin = dirname(fileURLToPath(import.meta.url));
-const START = "<!-- devflow:start (managed by devflow install; edit outside these markers) -->";
-const END = "<!-- devflow:end -->";
+const START = "<!-- hatsdd:start (managed by hatsdd install; edit outside these markers) -->";
+const END = "<!-- hatsdd:end -->";
 
 // Where each agent reads skills and session-start instructions, relative to the project folder
 // or to the home folder. `null` means the agent has no such file at that scope.
@@ -33,16 +34,16 @@ export const AGENTS = {
   generic: { label: "Any agent that reads AGENTS.md and .agents/skills", skills: shared, instructions: { project: "AGENTS.md", user: null } },
 };
 
-// Outside Claude Code there is no plugin namespace, so `devflow:finish` becomes `devflow-finish`.
-const rename = (text) => text.replaceAll("devflow:", "devflow-");
+// Outside Claude Code there is no plugin namespace, so `hatsdd:finish` becomes `hatsdd-finish`.
+const rename = (text) => text.replaceAll("hatsdd:", "hatsdd-");
 const skillNames = () => readdirSync(join(plugin, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 
 export function block() {
-  const body = rename(readFileSync(join(plugin, "context", "core.md"), "utf8")).trim().replace(/^# /, "## ");
+  const body = rename(sessionContext()).trim().replace(/^# /, "## ");
   return `${START}\n${body}\n${END}`;
 }
 
-/** The file's text with the devflow block replaced, appended, or (for null) removed. */
+/** The file's text with the hatsdd block replaced, appended, or (for null) removed. */
 export function withBlock(text, replacement) {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const start = text.indexOf(START);
@@ -77,7 +78,7 @@ export function plan({ agents, scope, projectDir, home }) {
 export function apply({ skillDirs, files }, { uninstall = false, dryRun = false, log = console.log } = {}) {
   for (const dir of skillDirs) {
     for (const name of skillNames()) {
-      const target = join(dir, `devflow-${name}`);
+      const target = join(dir, `hatsdd-${name}`);
       if (uninstall) {
         if (!existsSync(target)) continue;
         log(`remove  ${target}`);
@@ -89,7 +90,7 @@ export function apply({ skillDirs, files }, { uninstall = false, dryRun = false,
       rmSync(target, { recursive: true, force: true });
       cpSync(join(plugin, "skills", name), target, { recursive: true });
       const file = join(target, "SKILL.md");
-      writeFileSync(file, rename(readFileSync(file, "utf8")).replace(/^name: .*$/m, `name: devflow-${name}`));
+      writeFileSync(file, rename(readFileSync(file, "utf8")).replace(/^name: .*$/m, `name: hatsdd-${name}`));
     }
   }
   for (const file of files) {
@@ -111,7 +112,7 @@ function main(argv) {
   if (argv.includes("--list") || argv.includes("--help") || !value("--agent")) {
     console.log("usage: install.mjs --agent <name[,name]> [--scope project|user] [--dir <project>] [--dry-run] [--uninstall]\n");
     for (const [name, agent] of Object.entries(AGENTS)) console.log(`  ${name.padEnd(9)} ${agent.label}`);
-    console.log("\nClaude Code installs devflow as a plugin instead; see the README.");
+    console.log("\nClaude Code installs hatsdd as a plugin instead; see the README.");
     return argv.includes("--list") || argv.includes("--help") ? 0 : 1;
   }
   const scope = value("--scope") ?? "project";

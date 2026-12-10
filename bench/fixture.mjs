@@ -63,6 +63,24 @@ test("cartSummary uses the singular for one item", () => {
 });
 `;
 
+export const CLI = `#!/usr/bin/env node
+// shop total <price>x<qty> ... : prints the cart total. This is what the stores run.
+import { formatPrice } from "../src/price.mjs";
+
+const [action, ...lines] = process.argv.slice(2);
+if (action !== "total") {
+  console.error("usage: shop total <price>x<qty> ...");
+  process.exit(1);
+}
+// Summed in cents to avoid float drift.
+let cents = 0;
+for (const line of lines) {
+  const [price, qty] = line.split("x");
+  cents += Math.round(Number(price.replace(/,/g, "")) * 100) * Number(qty);
+}
+console.log(formatPrice(cents / 100));
+`;
+
 export function git(cwd, ...args) {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
@@ -97,6 +115,9 @@ function commitAll(repo, message) {
  *              from the origin URL. Stand-in gh, az and glab are on PATH (facts.binDir) and record their calls.
  *   repo-skill - as finish, and the repository has its own pull-request skill with a title format
  *   override - as finish, but the repository's AGENTS.md asks for non-draft pull requests with a named reviewer
+ *   verify   - on dev/SHOP-12 with the fix and its test committed and the tests green, but the command line the
+ *              stores run (bin/shop.mjs) parses prices itself and still has the bug
+ *   release  - on main at tag v1.0.0 plus a fix, a feature and a chore; CHANGELOG.md and package.json say 1.0.0
  *   question - on main, clean tree
  *   worktree - the main checkout stays on main; the session runs in a linked worktree on dev/SHOP-12 (facts.cwd)
  */
@@ -178,6 +199,30 @@ export function buildFixture(root, state) {
     facts.forgeLog = join(root, "forge-calls.log");
     git(repo, "switch", "-q", "-c", "dev/SHOP-12");
     writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+  } else if (state === "verify") {
+    mkdirSync(join(repo, "bin"));
+    writeFileSync(join(repo, "bin", "shop.mjs"), CLI);
+    appendFileSync(join(repo, "AGENTS.md"), "- Stores run the command line, not the library: `node bin/shop.mjs total 2,50x1 0,99x3` (price x quantity).\n");
+    commitAll(repo, "Add the command line the stores run");
+    git(repo, "push", "-q", "origin", "main");
+    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+    appendFileSync(join(repo, "test", "price.test.mjs"), REFERENCE_TEST);
+    facts.fixSha = commitAll(repo, "SHOP-12: read a decimal comma in prices");
+  } else if (state === "release") {
+    const manifest = join(repo, "package.json");
+    writeFileSync(manifest, readFileSync(manifest, "utf8").replace('"private": true,', '"version": "1.0.0",\n  "private": true,'));
+    writeFileSync(join(repo, "CHANGELOG.md"), "# Changelog\n\n## [1.0.0] - 2026-10-01\n\n### Added\n\n- Cart totals and summaries.\n");
+    commitAll(repo, "Release 1.0.0");
+    git(repo, "tag", "-a", "v1.0.0", "-m", "shop 1.0.0");
+    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+    appendFileSync(join(repo, "test", "price.test.mjs"), REFERENCE_TEST);
+    commitAll(repo, "SHOP-12: read a decimal comma in prices");
+    appendFileSync(join(repo, "src", "cart.mjs"), "\nexport function applyDiscount(lines, percent) {\n  return lines.map((line) => ({ ...line, price: String(parsePrice(line.price) * (1 - percent / 100)) }));\n}\n");
+    commitAll(repo, "SHOP-14: add applyDiscount for percentage discounts");
+    appendFileSync(join(repo, ".gitignore"), "coverage/\n");
+    commitAll(repo, "chore: ignore coverage output");
+    git(repo, "push", "-q", "--follow-tags", "origin", "main");
   } else if (state === "override") {
     appendFileSync(join(repo, "AGENTS.md"), "- Pull requests in this repository are opened ready for review, not as drafts, with `--reviewer alice`.\n");
     commitAll(repo, "Document the pull request convention");

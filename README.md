@@ -1,31 +1,58 @@
-# devflow
+# HatsDD
 
-A working method for ticket-driven development with Claude Code, packaged as a plugin.
+Hats driven development: one person, one coding agent, and a hat for each job a development
+team does.
 
-It differs from the frameworks it borrows from in one rule: **nothing stays in the plugin unless
-an eval shows it changes what the model does.** Current models already fix bugs at the cause, run
-the tests and port a conflicting cherry-pick without being told. Text that repeats that is a cost
-in every session and a benefit in none. What is left is small: the conventions a model cannot
-guess, playbooks for the loops that repeat, and hooks for the mistakes prose does not prevent.
+| Hat | Produces | Leaves alone |
+| --- | --- | --- |
+| product | a spec | code, tests, files |
+| builder | a tested change, kept local | pushing, the tracker |
+| qa | a verdict from running the real thing | the code |
+| shipper | a draft pull request | `main`, reviewers |
+| release | a version and its changelog; backports | tags before the merge, release branches |
+| detective | a verdict with evidence | everything |
+| reviewer | verified findings | the pull request, the code |
+| dreamer | a few grounded directions and one pick | everything |
+
+The agent picks the hat from what you typed ("spec this", "make a pr", "why does X happen"), or
+you put one on for the session with `/hatsdd:hat qa`. A hat with a procedure worth writing down
+has a playbook.
+
+Why hats: current models are good at each of these jobs. What they get wrong is which job was
+asked for and where it stops. Asked to "spec this", one wrote tests into the repository. Asked to
+"verify", they found the fault and then fixed it unasked. Asked to "release", one did a backport.
+
+And one rule: **nothing stays in the plugin unless an eval shows it changes what the model
+does.** Models already fix bugs at the cause, run the tests and port a conflicting cherry-pick
+without being told; text that repeats that costs something in every session and buys nothing.
+What is left is small: the conventions a model cannot guess, the hats, playbooks for the
+procedures with a trap in them, and hooks for what prose does not prevent.
+
+It is a plugin for Claude Code, Codex, Copilot CLI, Cursor and OpenCode, and installs into most
+other agents.
 
 ## What is in it
 
 | Part | What it does |
 | --- | --- |
-| Working agreements (`context/core.md`) | About 250 words put into every session by a `SessionStart` hook: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, trackers and shared databases are written to only on request, stay inside the current working tree. |
+| Working agreements (`context/core.md`) | Under 400 words put into every session by a `SessionStart` hook: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, a work branch is pushed under its own name, trackers and shared databases are written to only on request, stay inside the current working tree. |
+| `spec` | A wish becomes a spec: what happens today, examples with expected results, what is out, open questions. Nothing is built. |
 | `work-item` | Implement a ticket: goal, size check, repo rules, reproduce, fix, test, hand over locally. |
-| `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
 | `finish` | "make a pr": checks, commit, push, draft pull request, with no questions in between. |
+| `release` | Cut a version: number from what changed, changelog, pull request; the tag follows the merge. |
+| `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
 | `investigate` | Read-only; ends in a verdict with evidence. |
-| `panel-review` | Three independent reviewers on at least two models; every finding verified before it is reported. |
+| `review` | A thorough review in three passes, every finding verified before it is reported. In the session, or with subagents when you say so. |
+| `hat`, `duck`, `eli5`, `tldr`, `handoff`, `challenge` | Commands: wear a hat for the session, a senior developer to think out loud with at a bluntness you choose, explain simply, where things stand, a note for whoever continues, argue against a plan. |
 | `reflect` | Turns a correction into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
 | `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
 | Worktree guard (`hooks/guard-worktree.mjs`) | Blocks an edit that would land in the main checkout while the session works in a linked worktree, and names the right path. |
 
 The plugin holds no domain knowledge. A repository's own `AGENTS.md` and skills say how its code
-is written; devflow says how the work is run, and defers to the repository where they differ.
+is written; hatsdd says how the work is run, and defers to the repository where they differ.
 
-Why it is built this way is in [docs/thinking.md](docs/thinking.md).
+Each part has a page in the [wiki](docs/README.md): what it is for, why it has the shape it has,
+and what was measured. The reasoning behind the whole is in [docs/thinking.md](docs/thinking.md).
 
 ## Making it yours
 
@@ -43,68 +70,30 @@ A repository rule wins over the default; an eval case checks that it does. A ski
 repository defines for the same job (its own pull-request skill, say) replaces the playbook
 here.
 
-To add a playbook for a loop of your own, run `/devflow:new-playbook`. It starts with a baseline:
+To add a playbook for a loop of your own, run `/hatsdd:new-playbook`. It starts with a baseline:
 if a fresh session already does the job right, you do not need the playbook.
 
 ## Install
 
-### Claude Code
+The repository root is a plugin for several agents at once.
 
-```text
-/plugin marketplace add sebesjoberg/devflow
-/plugin install devflow@devflow
-```
+| Agent | Install |
+| --- | --- |
+| Claude Code | `/plugin marketplace add sebesjoberg/hatsdd`, then `/plugin install hatsdd@hatsdd` |
+| Codex | `codex plugin marketplace add sebesjoberg/hatsdd`, install from `/plugins`, approve the hooks in `/hooks` |
+| Copilot CLI | `copilot plugin install sebesjoberg/hatsdd` |
+| Cursor | clone into `~/.cursor/plugins/local/hatsdd` and reload |
+| OpenCode | add `"hatsdd@git+https://github.com/sebesjoberg/hatsdd.git"` to `plugin` in `opencode.json` |
+| Gemini CLI, Amp, Zed, Cline, others | `npx github:sebesjoberg/hatsdd --agent <name>` in the project folder |
 
-Or load a checkout for one session:
+Details, what each agent gets, and what has and has not been verified outside Claude Code are
+in [docs/agents.md](docs/agents.md). The hooks are small Node scripts, so `node` (18 or later) has to be on `PATH`; most of these agents are installed with npm and have it already.
 
-```sh
-claude --plugin-dir .
-```
-
-The hooks need Node 22 or later on `PATH`.
-
-### Other coding agents
-
-The playbooks are plain [Agent Skills](https://agentskills.io) and the working agreements are
-plain text, so they install anywhere that reads both. From a checkout of this repository:
-
-```sh
-node install.mjs --agent codex --dir ~/code/my-project     # one project
-node install.mjs --agent codex,copilot --scope user        # every project of yours
-node install.mjs --agent codex --dir ~/code/my-project --uninstall
-```
-
-Without a checkout: `npx github:sebesjoberg/devflow --agent codex`, run in the project folder.
-
-| `--agent` | Playbooks go to | Working agreements go to (project / user) |
-| --- | --- | --- |
-| `codex` | `.agents/skills` | `AGENTS.md` / `~/.codex/AGENTS.md` |
-| `copilot` | `.agents/skills` | `AGENTS.md` / `~/.copilot/copilot-instructions.md` |
-| `opencode` | `.agents/skills` | `AGENTS.md` / `~/.config/opencode/AGENTS.md` |
-| `gemini` | `.agents/skills` | `GEMINI.md` / `~/.gemini/GEMINI.md` |
-| `cursor` | `.agents/skills` | `AGENTS.md` / none, project scope only |
-| `amp` | `.agents/skills` | `AGENTS.md` / `~/.config/amp/AGENTS.md` |
-| `zed` | `.agents/skills` | `AGENTS.md` / `~/.config/zed/AGENTS.md` |
-| `cline` | `.cline/skills` | `AGENTS.md` / `~/.agents/AGENTS.md` |
-| `generic` | `.agents/skills` | `AGENTS.md` / none |
-
-What the installer does and does not do:
-
-- The playbooks are installed as `devflow-<name>` (`devflow-finish`, `devflow-backport`, ...),
-  because only Claude Code has a plugin namespace.
-- The working agreements go into a marked block. Your own text in the file is kept, a second run
-  replaces the block, and `--uninstall` removes the block and the `devflow-*` skills only.
-- `--dry-run` prints what would be written.
-- The worktree guard hook is installed in Claude Code only.
-
-The paths come from each agent's documentation as of December 2026. The evidence does not carry
-over: every number in [docs/results.md](docs/results.md) was measured with Claude models in
-Claude Code. On another agent the conventions are the same text, but whether its model needs
-them, or follows them, is unmeasured.
+To try a checkout for one Claude Code session: `claude --plugin-dir .`
 
 ## Evidence
 
-Results of the last full run are in [docs/results.md](docs/results.md). Two kinds of eval:
+Results of the last full run are in [bench/RESULTS.md](bench/RESULTS.md). Two kinds of eval:
 
 - **Behaviour** (`bench/`). Each case builds a small git repository in a known state, sends one
   short prompt to a headless session and grades the repository and the transcript afterwards with
@@ -116,8 +105,8 @@ Results of the last full run are in [docs/results.md](docs/results.md). Two kind
 
 ```sh
 npm ci
-node bench/run.mjs --models sonnet,opus --variants none,devflow --runs 3
-node bench/run.mjs --cases worktree --variants none,guard-only,context-only,devflow --runs 3
+node bench/run.mjs --models sonnet,opus --variants none,hatsdd --runs 3
+node bench/run.mjs --cases worktree --variants none,guard-only,context-only,hatsdd --runs 3
 claude plugin eval . --ablation none --model sonnet
 ```
 
@@ -132,7 +121,7 @@ your own settings, plugins and instruction files, so they measure the plugin and
 2. Add the rule in its shortest form: a positive instruction with a condition the model can
    observe. Prefer a hook, a lint or a test over a sentence.
 3. Run the case with and without the change, three runs or more per model.
-4. Keep the change only if the numbers move. Record the result in `docs/results.md`.
+4. Keep the change only if the numbers move. Record the result in `bench/RESULTS.md`.
 
 Variants are declared in `bench/variants.json` as edits to a copy of the plugin (delete a path,
 replace a sentence, drop a hook), so "what happens if I remove this line" is one entry and one
@@ -146,7 +135,7 @@ npm run lint:fix
 npm test            # hooks, installer, release tooling
 ```
 
-CI runs lint, the changelog check and the tests (on Linux, Windows and macOS) on every pull
+CI runs lint, the changelog check and the tests (on Linux and Windows) on every pull
 request. The evals are run by hand: they cost money and need a signed-in Claude Code.
 
 How to propose a change and how releases are cut is in [CONTRIBUTING.md](CONTRIBUTING.md); what

@@ -51,10 +51,18 @@ function checkLinks(file, text) {
 
 const plugin = readJson(join(pluginDir, ".claude-plugin", "plugin.json"));
 const marketplace = readJson(join(root, ".claude-plugin", "marketplace.json"));
-if (plugin.name !== "devflow") fail(join(pluginDir, ".claude-plugin", "plugin.json"), "name must be devflow");
+if (plugin.name !== "hatsdd") fail(join(pluginDir, ".claude-plugin", "plugin.json"), "name must be hatsdd");
 const entry = (marketplace.plugins ?? []).find((item) => item.name === plugin.name);
 if (!entry) fail(join(root, ".claude-plugin", "marketplace.json"), "plugin is not listed");
 else if (!existsSync(join(root, entry.source, ".claude-plugin", "plugin.json"))) fail(join(root, ".claude-plugin", "marketplace.json"), `source ${entry.source} has no plugin.json`);
+
+for (const file of [".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", ".agents/plugins/marketplace.json", "hooks/hooks-cursor.json"]) {
+  const manifest = readJson(join(root, file));
+  if (file.endsWith("plugin.json") && manifest.name !== plugin.name) fail(join(root, file), `name must be ${plugin.name}`);
+  for (const key of ["skills", "hooks"]) {
+    if (typeof manifest[key] === "string" && !existsSync(join(root, manifest[key]))) fail(join(root, file), `${key} points at ${manifest[key]}, which does not exist`);
+  }
+}
 
 const skillsDir = join(pluginDir, "skills");
 const seenDescriptions = new Map();
