@@ -43,7 +43,7 @@ other agents.
 | `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
 | `investigate` | Read-only; ends in a verdict with evidence. |
 | `review` | A thorough review in three passes, every finding verified before it is reported. In the session, or with subagents when you say so. |
-| `hat`, `duck`, `eli5`, `tldr`, `handoff`, `challenge` | Commands: wear a hat for the session, a senior developer to think out loud with at a bluntness you choose, explain simply, where things stand, a note for whoever continues, argue against a plan. |
+| `hat`, `duck`, `eli5`, `tldr`, `handoff`, `challenge`, `miss` | Commands: wear a hat for the session, a senior developer to think out loud with at a bluntness you choose, explain simply, where things stand, a note for whoever continues, argue against a plan, write down a real-life miss. |
 | `reflect` | Turns a correction into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
 | `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
 | Worktree guard (`hooks/guard-worktree.mjs`) | Blocks an edit that would land in the main checkout while the session works in a linked worktree, and names the right path. |

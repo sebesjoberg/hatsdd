@@ -1,7 +1,7 @@
 # Commands
 
-Six things to type when you want them. They are skills like the playbooks, but they describe
-a kind of answer, not a procedure, and none of them changes anything.
+Seven things to type when you want them. They are skills like the playbooks, but they describe
+a kind of answer, not a procedure, and none of them changes your code (`miss` writes one note in your home folder).
 
 | Command | Also starts on | What you get |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ a kind of answer, not a procedure, and none of them changes anything.
 | `/hatsdd:tldr` | "where are we", "status", "catch me up" | Six lines read from the repository: what the branch is for, committed, uncommitted, checks, what is left, the next prompt to type. |
 | `/hatsdd:handoff` | "hand this over", "I'm done for today" | A note for a reader who saw none of the session: goal, state, decisions, what was tried and dropped, what is open, traps. |
 | `/hatsdd:duck [level] [topic]` | "rubber duck", "talk this through with me" | A senior developer to think out loud with, one short turn at a time, each ending in one question. The level is `gentle`, `straight` (the default) or `harsh`; "gentler" and "harsher" change it, "thanks duck" ends it. |
+| `/hatsdd:miss [what]` | by hand only | Writes down something that just went wrong in real work, in `~/.hatsdd/field-notes.md`, and carries on. `reflect` reads the notes later. |
 | `/hatsdd:challenge [what]` | "poke holes", "what am I missing" | The three strongest objections, each concrete, the cheapest alternative, and a verdict. If the plan holds up, it says so. |
 
 ## Why these are not held to the eval rule

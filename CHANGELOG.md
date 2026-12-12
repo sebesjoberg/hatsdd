@@ -13,7 +13,8 @@ tells the agent to do is at least a minor version.
   release, detective, reviewer, dreamer). `/hatsdd:hat <name>` holds one for the session.
 - Playbooks `spec` (a wish becomes a spec, nothing is built) and `release` (version, changelog,
   pull request; the tag follows the merge).
-- Commands `duck`, `eli5`, `tldr`, `handoff` and `challenge`.
+- Commands `duck`, `eli5`, `tldr`, `handoff`, `challenge` and `miss`. A miss recorded twice in
+  real work counts as evidence for a rule.
 - Native plugin files for Codex, Cursor and OpenCode; Copilot CLI installs the Claude Code
   plugin. `install.mjs` covers Gemini CLI, Amp, Zed, Cline and others.
 - `new-playbook`: turns a loop the user repeats into a playbook of their own, baseline first.

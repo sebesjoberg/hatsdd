@@ -59,6 +59,18 @@ What failed without help fell into four kinds:
 3. Switch a part off and run again. A part that changes nothing is removed.
 4. Rerun the baseline when the models change. Rules expire.
 
+## Benchmarks are the floor, real work is the judge
+
+The eval cases are good at two things: showing that a line does nothing, and catching a
+regression when something changes. They are small, single-prompt and written by the same person
+who wrote the rule, so they cannot show how the method holds up in the fourth hour of a real
+ticket in a large codebase.
+
+Real work can. So it counts as evidence too: `/hatsdd:miss` writes down a moment where the
+agent did the wrong thing, while it is fresh, and `/hatsdd:reflect` reads those notes. A miss
+that shows up twice in real work is worth a rule even before a benchmark exists for it; the
+benchmark is written afterwards, to keep the rule honest when the models change.
+
 ## What this does not claim
 
 The cases are small and single-turn. They show where current models need help on tasks like

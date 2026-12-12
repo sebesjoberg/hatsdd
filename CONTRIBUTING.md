@@ -10,7 +10,7 @@ HatsDD tries to stay small, so text that acts without being asked has to show th
 
 | Change | What it needs |
 | --- | --- |
-| A line in the working agreements, a playbook that starts on its own, a hook | An eval case that fails without it and passes with it |
+| A line in the working agreements, a playbook that starts on its own, a hook | An eval case that fails without it and passes with it, or a miss seen twice in real work (`/hatsdd:miss`) with a case to follow |
 | Removing such text | The cases still pass without it |
 | A command you run by hand (`duck`, `eli5`, ...) | Nothing; try it and see if you like the answers |
 | Docs, tests, tooling, support for another agent | Nothing beyond the usual checks |
