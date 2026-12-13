@@ -16,18 +16,26 @@
     "hatsdd": "install.mjs"
   },
   "scripts": {
-    "lint": "npm run lint:md && npm run lint:plugin",
+    "lint": "npm run lint:md && npm run lint:plugin && npm run lint:code && npm run lint:types && npm run format:check",
     "lint:fix": "markdownlint-cli2 --fix",
     "lint:md": "markdownlint-cli2",
-    "lint:plugin": "node tools/check-plugin.mjs",
-    "test": "node --test \"tests/*.test.mjs\"",
-    "eval": "node bench/run.mjs",
-    "release": "node tools/release.mjs"
+    "lint:plugin": "node tools/check-plugin.ts",
+    "lint:code": "oxlint",
+    "lint:types": "tsc --noEmit",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "node --test \"tests/*.test.ts\"",
+    "eval": "node bench/run.ts",
+    "release": "node tools/release.ts"
   },
   "devDependencies": {
-    "markdownlint-cli2": "~0.24.2"
+    "@types/node": "~26.6.12",
+    "markdownlint-cli2": "~0.24.2",
+    "oxfmt": "~0.83.0",
+    "oxlint": "~1.98.0",
+    "typescript": "~7.0.2"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   }
 }

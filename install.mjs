@@ -22,28 +22,64 @@ const END = "<!-- hatsdd:end -->";
 // Where each agent reads skills and session-start instructions, relative to the project folder
 // or to the home folder. `null` means the agent has no such file at that scope.
 const shared = { project: ".agents/skills", user: ".agents/skills" };
+
+/**
+ * @typedef {"project" | "user"} Scope
+ * @typedef {{ label: string, skills: Record<Scope, string>, instructions: Record<Scope, string | null> }} Agent
+ * @typedef {{ skillDirs: string[], files: string[] }} Steps
+ */
+
+/** @type {Record<string, Agent>} */
 export const AGENTS = {
-  codex: { label: "OpenAI Codex CLI", skills: shared, instructions: { project: "AGENTS.md", user: ".codex/AGENTS.md" } },
-  copilot: { label: "GitHub Copilot (CLI, VS Code agent mode, cloud agent)", skills: shared, instructions: { project: "AGENTS.md", user: ".copilot/copilot-instructions.md" } },
-  opencode: { label: "OpenCode", skills: shared, instructions: { project: "AGENTS.md", user: ".config/opencode/AGENTS.md" } },
+  codex: {
+    label: "OpenAI Codex CLI",
+    skills: shared,
+    instructions: { project: "AGENTS.md", user: ".codex/AGENTS.md" },
+  },
+  copilot: {
+    label: "GitHub Copilot (CLI, VS Code agent mode, cloud agent)",
+    skills: shared,
+    instructions: { project: "AGENTS.md", user: ".copilot/copilot-instructions.md" },
+  },
+  opencode: {
+    label: "OpenCode",
+    skills: shared,
+    instructions: { project: "AGENTS.md", user: ".config/opencode/AGENTS.md" },
+  },
   gemini: { label: "Gemini CLI", skills: shared, instructions: { project: "GEMINI.md", user: ".gemini/GEMINI.md" } },
   cursor: { label: "Cursor", skills: shared, instructions: { project: "AGENTS.md", user: null } },
   amp: { label: "Amp", skills: shared, instructions: { project: "AGENTS.md", user: ".config/amp/AGENTS.md" } },
   zed: { label: "Zed agent", skills: shared, instructions: { project: "AGENTS.md", user: ".config/zed/AGENTS.md" } },
-  cline: { label: "Cline", skills: { project: ".cline/skills", user: ".cline/skills" }, instructions: { project: "AGENTS.md", user: ".agents/AGENTS.md" } },
-  generic: { label: "Any agent that reads AGENTS.md and .agents/skills", skills: shared, instructions: { project: "AGENTS.md", user: null } },
+  cline: {
+    label: "Cline",
+    skills: { project: ".cline/skills", user: ".cline/skills" },
+    instructions: { project: "AGENTS.md", user: ".agents/AGENTS.md" },
+  },
+  generic: {
+    label: "Any agent that reads AGENTS.md and .agents/skills",
+    skills: shared,
+    instructions: { project: "AGENTS.md", user: null },
+  },
 };
 
 // Outside Claude Code there is no plugin namespace, so `hatsdd:finish` becomes `hatsdd-finish`.
+/** @param {string} text */
 const rename = (text) => text.replaceAll("hatsdd:", "hatsdd-");
-const skillNames = () => readdirSync(join(plugin, "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+const skillNames = () =>
+  readdirSync(join(plugin, "skills"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
 
 export function block() {
   const body = rename(sessionContext()).trim().replace(/^# /, "## ");
   return `${START}\n${body}\n${END}`;
 }
 
-/** The file's text with the hatsdd block replaced, appended, or (for null) removed. */
+/**
+ * The file's text with the hatsdd block replaced, appended, or (for null) removed.
+ * @param {string} text
+ * @param {string | null} replacement
+ */
 export function withBlock(text, replacement) {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   const start = text.indexOf(START);
@@ -60,9 +96,12 @@ export function withBlock(text, replacement) {
   return parts.length ? parts.join(eol + eol).trimEnd() + eol : "";
 }
 
+/** @param {{ agents: string[], scope: Scope, projectDir: string, home: string }} options */
 export function plan({ agents, scope, projectDir, home }) {
   const base = scope === "user" ? home : projectDir;
+  /** @type {Set<string>} */
   const skillDirs = new Set();
+  /** @type {Set<string>} */
   const files = new Set();
   const notes = [];
   for (const name of agents) {
@@ -70,11 +109,18 @@ export function plan({ agents, scope, projectDir, home }) {
     if (!agent) throw new Error(`unknown agent "${name}"; run with --list`);
     skillDirs.add(join(base, agent.skills[scope]));
     if (agent.instructions[scope]) files.add(join(base, agent.instructions[scope]));
-    else notes.push(`${agent.label} has no ${scope}-level instructions file: the playbooks are installed, the working agreements are not. Install with --scope project for those.`);
+    else
+      notes.push(
+        `${agent.label} has no ${scope}-level instructions file: the playbooks are installed, the working agreements are not. Install with --scope project for those.`,
+      );
   }
   return { skillDirs: [...skillDirs], files: [...files], notes };
 }
 
+/**
+ * @param {Steps} steps
+ * @param {{ uninstall?: boolean, dryRun?: boolean, log?: (line: string) => void }} [options]
+ */
 export function apply({ skillDirs, files }, { uninstall = false, dryRun = false, log = console.log } = {}) {
   for (const dir of skillDirs) {
     for (const name of skillNames()) {
@@ -107,17 +153,26 @@ export function apply({ skillDirs, files }, { uninstall = false, dryRun = false,
   }
 }
 
+/** @param {string[]} argv */
 function main(argv) {
+  /** @param {string} flag */
   const value = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
   if (argv.includes("--list") || argv.includes("--help") || !value("--agent")) {
-    console.log("usage: install.mjs --agent <name[,name]> [--scope project|user] [--dir <project>] [--dry-run] [--uninstall]\n");
+    console.log(
+      "usage: install.mjs --agent <name[,name]> [--scope project|user] [--dir <project>] [--dry-run] [--uninstall]\n",
+    );
     for (const [name, agent] of Object.entries(AGENTS)) console.log(`  ${name.padEnd(9)} ${agent.label}`);
     console.log("\nClaude Code installs hatsdd as a plugin instead; see the README.");
     return argv.includes("--list") || argv.includes("--help") ? 0 : 1;
   }
   const scope = value("--scope") ?? "project";
   if (scope !== "project" && scope !== "user") throw new Error("--scope is project or user");
-  const steps = plan({ agents: value("--agent").split(","), scope, projectDir: resolve(value("--dir") ?? "."), home: homedir() });
+  const steps = plan({
+    agents: /** @type {string} */ (value("--agent")).split(","),
+    scope,
+    projectDir: resolve(value("--dir") ?? "."),
+    home: homedir(),
+  });
   apply(steps, { uninstall: argv.includes("--uninstall"), dryRun: argv.includes("--dry-run") });
   for (const note of steps.notes) console.log(`note    ${note}`);
   return 0;
@@ -127,7 +182,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     process.exit(main(process.argv.slice(2)));
   } catch (error) {
-    console.error(error.message);
+    console.error(/** @type {Error} */ (error).message);
     process.exit(1);
   }
 }

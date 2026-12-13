@@ -21,7 +21,7 @@ maintainer can run them for you.
 
 ## Trying a change to what the plugin says
 
-1. Write or pick the case in `bench/cases.mjs` (behaviour) or `evals/` (routing).
+1. Write or pick the case in `bench/cases.ts` (behaviour) or `evals/` (routing).
 2. Run it without the plugin: `npm run eval -- --variants none --cases <case>`. If it already
    passes, the model does not need the change, which is good news and saves you the work.
 3. Make the change and run `npm run eval -- --variants none,hatsdd --cases <case>` on both
@@ -33,9 +33,9 @@ maintainer can run them for you.
 
 | Command | What it checks |
 | --- | --- |
-| `npm run lint` | Markdown style, plugin manifests, skill frontmatter, links, `claude plugin validate` when the CLI is installed |
+| `npm run lint` | Markdown style, plugin manifests, skill frontmatter, links, `claude plugin validate` when the CLI is installed; then oxlint, the type check (`tsc --noEmit`) and the format check (oxfmt) on the code |
 | `npm test` | The hooks, the installer and the release tooling |
-| `node tools/changelog.mjs check` | Every manifest has the same version, and it has a changelog section |
+| `node tools/changelog.ts check` | Every manifest has the same version, and it has a changelog section |
 
 CI runs all three on every pull request, the tests on Linux and Windows, and reminds you about
 the changelog when the plugin or the installer changed.

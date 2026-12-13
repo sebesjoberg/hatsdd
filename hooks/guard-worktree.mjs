@@ -7,11 +7,19 @@ import { crossTreeReason, targetsOf } from "./lib/worktree.mjs";
 try {
   const input = JSON.parse(readFileSync(0, "utf8"));
   const cwd = input.cwd ?? input.workspace_roots?.[0];
-  const reason = targetsOf(input).map((target) => crossTreeReason(cwd, target)).find(Boolean);
+  const reason = targetsOf(input)
+    .map((target) => crossTreeReason(cwd, target))
+    .find(Boolean);
   if (reason) {
     const answer = process.env.CURSOR_PLUGIN_ROOT
       ? { permission: "deny", agent_message: reason, user_message: reason }
-      : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } };
+      : {
+          hookSpecificOutput: {
+            hookEventName: "PreToolUse",
+            permissionDecision: "deny",
+            permissionDecisionReason: reason,
+          },
+        };
     console.log(JSON.stringify(answer));
   }
 } catch {

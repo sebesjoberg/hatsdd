@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  "rules": {
+    "unicorn/consistent-function-scoping": "off"
+  },
+  "overrides": [
+    {
+      "files": ["hooks/**/*.mjs", "install.mjs", ".opencode/**/*.js"],
+      "rules": {
+        "unicorn/no-array-sort": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["bench/fixtures/**", "bench/runs/**", "bench/.work/**", "evals/**", "node_modules/**"]
+}

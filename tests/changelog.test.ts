@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { check, section } from "../tools/changelog.mjs";
+import { check, section } from "../tools/changelog.ts";
 
 const log = [
   "# Changelog",

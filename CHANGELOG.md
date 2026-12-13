@@ -35,6 +35,8 @@ tells the agent to do is at least a minor version.
 - `panel-review` is now `review`: three passes in the session, or with subagents when asked.
 - `finish` defers to a pull-request skill defined by the repository or the user.
 - The hooks need Node 18, not 22.
+- The harness, the tooling and the tests are TypeScript, run directly by Node (22.18 or newer) with
+  no build step; oxlint and oxfmt check the code. The hooks and the installer stay plain JavaScript.
 
 ## [0.1.0] - 2026-12-06
 

@@ -43,13 +43,26 @@ other agents.
 | `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
 | `investigate` | Read-only; ends in a verdict with evidence. |
 | `review` | A thorough review in three passes, every finding verified before it is reported. In the session, or with subagents when you say so. |
-| `hat`, `duck`, `eli5`, `tldr`, `handoff`, `challenge`, `miss` | Commands: wear a hat for the session, a senior developer to think out loud with at a bluntness you choose, explain simply, where things stand, a note for whoever continues, argue against a plan, write down a real-life miss. |
 | `reflect` | Turns a correction into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
 | `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
 | Worktree guard (`hooks/guard-worktree.mjs`) | Blocks an edit that would land in the main checkout while the session works in a linked worktree, and names the right path. |
 
 The plugin holds no domain knowledge. A repository's own `AGENTS.md` and skills say how its code
 is written; hatsdd says how the work is run, and defers to the repository where they differ.
+
+### Commands
+
+Things to type when you want them. Each is its own command.
+
+| Command | What you get |
+| --- | --- |
+| `/hatsdd:hat <name>` | That hat held for the rest of the session; work outside it is asked about first. |
+| `/hatsdd:duck [gentle\|straight\|harsh]` | A senior developer to think out loud with, at the bluntness you choose. |
+| `/hatsdd:eli5 [topic]` | A plain-words explanation, under 150 words. |
+| `/hatsdd:tldr` | Where things stand, read from the repository. |
+| `/hatsdd:handoff` | A note for whoever continues the work. |
+| `/hatsdd:challenge [what]` | The strongest case against a plan, and a verdict. |
+| `/hatsdd:miss [what]` | Writes down something that just went wrong in real work, for later. |
 
 Each part has a page in the [wiki](docs/README.md): what it is for, why it has the shape it has,
 and what was measured. The reasoning behind the whole is in [docs/thinking.md](docs/thinking.md).
@@ -81,7 +94,7 @@ The repository root is a plugin for several agents at once.
 | --- | --- |
 | Claude Code | `/plugin marketplace add sebesjoberg/hatsdd`, then `/plugin install hatsdd@hatsdd` |
 | Codex | `codex plugin marketplace add sebesjoberg/hatsdd`, install from `/plugins`, approve the hooks in `/hooks` |
-| Copilot CLI | `copilot plugin install sebesjoberg/hatsdd` |
+| Copilot CLI | `copilot plugin marketplace add sebesjoberg/hatsdd`, then `copilot plugin install hatsdd@hatsdd` |
 | Cursor | clone into `~/.cursor/plugins/local/hatsdd` and reload |
 | OpenCode | add `"hatsdd@git+https://github.com/sebesjoberg/hatsdd.git"` to `plugin` in `opencode.json` |
 | Gemini CLI, Amp, Zed, Cline, others | `npx github:sebesjoberg/hatsdd --agent <name>` in the project folder |
@@ -105,8 +118,8 @@ Results of the last full run are in [bench/RESULTS.md](bench/RESULTS.md). Two ki
 
 ```sh
 npm ci
-node bench/run.mjs --models sonnet,opus --variants none,hatsdd --runs 3
-node bench/run.mjs --cases worktree --variants none,guard-only,context-only,hatsdd --runs 3
+node bench/run.ts --models sonnet,opus --variants none,hatsdd --runs 3
+node bench/run.ts --cases worktree --variants none,guard-only,context-only,hatsdd --runs 3
 claude plugin eval . --ablation none --model sonnet
 ```
 

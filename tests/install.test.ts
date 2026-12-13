@@ -81,7 +81,12 @@ test("a user install goes to each agent's own instructions file under the home f
   const dirs = sandbox();
   const steps = plan({ agents: ["codex", "copilot", "opencode"], scope: "user", ...dirs });
   assert.deepEqual(steps.skillDirs, [join(dirs.home, ".agents/skills")]);
-  assert.deepEqual(steps.files, [".codex/AGENTS.md", ".copilot/copilot-instructions.md", ".config/opencode/AGENTS.md"].map((path) => join(dirs.home, path)));
+  assert.deepEqual(
+    steps.files,
+    [".codex/AGENTS.md", ".copilot/copilot-instructions.md", ".config/opencode/AGENTS.md"].map((path) =>
+      join(dirs.home, path),
+    ),
+  );
 });
 
 test("an agent without a user-level instructions file gets a note, not a guess", () => {
@@ -98,5 +103,6 @@ test("a dry run writes nothing", () => {
 
 test("an unknown agent is an error and every listed agent has both scopes defined", () => {
   assert.throws(() => plan({ agents: ["nope"], scope: "project", ...sandbox() }), /unknown agent/);
-  for (const agent of Object.values(AGENTS)) assert.ok(agent.skills.project && agent.skills.user && "user" in agent.instructions);
+  for (const agent of Object.values(AGENTS))
+    assert.ok(agent.skills.project && agent.skills.user && "user" in agent.instructions);
 });

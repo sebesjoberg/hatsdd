@@ -33,7 +33,8 @@ a plugin's hooks until you have reviewed them, and asks again when a hook script
 ### Copilot CLI
 
 ```sh
-copilot plugin install sebesjoberg/hatsdd
+copilot plugin marketplace add sebesjoberg/hatsdd
+copilot plugin install hatsdd@hatsdd
 ```
 
 ### Cursor
@@ -65,8 +66,9 @@ that file is kept, a second run replaces the block, and `--uninstall` removes bo
 
 - **Claude Code:** everything, by the eval suite.
 - **Hook payloads:** the scripts are unit-tested against each agent's payload and answer format
-  as its documentation describes them (`tests/agents.test.mjs`).
-- **Copilot CLI:** installing from the repository was tried once; see the changelog.
+  as its documentation describes them (`tests/agents.test.ts`).
+- **Copilot CLI:** installed from the repository with Copilot CLI 1.0.40, which registered every
+  skill. No Copilot session was run, so the hooks firing there is not verified.
 - **Codex, Cursor, OpenCode:** the manifests follow each agent's documentation as of December
   2026 and have not been run inside those agents. On Windows, the hook commands for Codex and
   Cursor rely on the agent expanding `${CLAUDE_PLUGIN_ROOT}` or `${CURSOR_PLUGIN_ROOT}`.

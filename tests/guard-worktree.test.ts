@@ -9,20 +9,28 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const hook = fileURLToPath(new URL("../hooks/guard-worktree.mjs", import.meta.url));
-let root;
-let main;
-let linked;
+let root: string;
+let main: string;
+let linked: string;
 
-const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+interface Decision {
+  permissionDecision: string;
+  permissionDecisionReason: string;
+}
 
-function run(cwd, filePath, env = {}) {
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+
+function run(cwd: string, filePath: string, env: Record<string, string> = {}): Decision | null {
   const result = spawnSync(process.execPath, [hook], {
     input: JSON.stringify({ cwd, tool_name: "Edit", tool_input: { file_path: filePath } }),
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
   assert.equal(result.status, 0);
-  return result.stdout.trim() ? JSON.parse(result.stdout).hookSpecificOutput : null;
+  return result.stdout.trim()
+    ? (JSON.parse(result.stdout) as { hookSpecificOutput: Decision }).hookSpecificOutput
+    : null;
 }
 
 before(() => {
@@ -42,6 +50,7 @@ after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
 
 test("denies an edit in the main checkout from a linked worktree and names the right path", () => {
   const output = run(linked, join(main, "a.txt"));
+  assert.ok(output, "the guard allowed the edit");
   assert.equal(output.permissionDecision, "deny");
   assert.ok(output.permissionDecisionReason.includes(join(linked, "a.txt")));
 });

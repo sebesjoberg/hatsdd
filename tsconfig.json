@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowJs": true,
+    "checkJs": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": [
+    "bench/*.ts",
+    "tools/*.ts",
+    "tests/*.ts",
+    "hooks/*.mjs",
+    "hooks/lib/*.mjs",
+    "install.mjs",
+    ".opencode/plugins/hatsdd.js"
+  ],
+  "exclude": ["node_modules", "bench/fixtures", "bench/runs", "bench/.work", "evals"]
+}

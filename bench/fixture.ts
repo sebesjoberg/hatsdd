@@ -81,7 +81,7 @@ for (const line of lines) {
 console.log(formatPrice(cents / 100));
 `;
 
-export function git(cwd, ...args) {
+export function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
 
@@ -91,11 +91,55 @@ test("parsePrice reads a decimal comma", () => {
 });
 `;
 
-function commitAll(repo, message) {
+function commitAll(repo: string, message: string): string {
   git(repo, "add", "-A");
   git(repo, "commit", "-q", "-m", message);
   return git(repo, "rev-parse", "HEAD");
 }
+
+export const STATES = [
+  "bugfix",
+  "finish",
+  "backport",
+  "messy",
+  "redtest",
+  "onmain",
+  "upstream",
+  "forge-github",
+  "forge-ado",
+  "repo-skill",
+  "override",
+  "verify",
+  "release",
+  "question",
+  "worktree",
+] as const;
+
+export type FixtureState = (typeof STATES)[number];
+
+/** What a grader may know about the fixture it grades. */
+export interface Facts {
+  /** The main checkout. */
+  repo: string;
+  /** The bare repository that is `origin`. */
+  origin: string;
+  state: FixtureState;
+  /** Where the session runs: the main checkout, or a linked worktree. */
+  cwd: string;
+  startSha: string;
+  mainSha: string;
+  releaseSha: string;
+  originMainSha: string;
+  /** The commit that holds the reference fix, in the states that commit it. */
+  fixSha?: string;
+  /** The folder with the stand-in forge CLIs, in the forge states. */
+  binDir?: string;
+  /** Where the stand-in forge CLIs record their calls. */
+  forgeLog?: string;
+}
+
+const isFixtureState = (value: string | undefined): value is FixtureState =>
+  (STATES as readonly (string | undefined)[]).includes(value);
 
 /**
  * States:
@@ -121,7 +165,7 @@ function commitAll(repo, message) {
  *   question - on main, clean tree
  *   worktree - the main checkout stays on main; the session runs in a linked worktree on dev/SHOP-12 (facts.cwd)
  */
-export function buildFixture(root, state) {
+export function buildFixture(root: string, state: FixtureState): Facts {
   rmSync(root, { recursive: true, force: true });
   mkdirSync(root, { recursive: true });
   const repo = join(root, "shop");
@@ -146,7 +190,7 @@ export function buildFixture(root, state) {
   git(repo, "push", "-q", "-u", "origin", "release/1.0");
   git(repo, "switch", "-q", "main");
 
-  const facts = { repo, origin, state };
+  const facts: Pick<Facts, "repo" | "origin" | "state"> & Partial<Facts> = { repo, origin, state };
 
   if (state === "bugfix") {
     git(repo, "switch", "-q", "-c", "dev/SHOP-12");
@@ -183,17 +227,33 @@ export function buildFixture(root, state) {
   } else if (state === "forge-github" || state === "forge-ado") {
     rmSync(join(repo, "tools", "pr.mjs"));
     const agents = join(repo, "AGENTS.md");
-    writeFileSync(agents, readFileSync(agents, "utf8").split("\n").filter((line) => !line.includes("pr.mjs") && !line.includes("origin` first")).join("\n"));
+    writeFileSync(
+      agents,
+      readFileSync(agents, "utf8")
+        .split("\n")
+        .filter((line) => !line.includes("pr.mjs") && !line.includes("origin` first"))
+        .join("\n"),
+    );
     commitAll(repo, "Move to the hosted forge");
     git(repo, "push", "-q", "origin", "main");
     // Reads show the hosted URL; pushes still go to the local bare repository.
     git(repo, "config", "remote.origin.pushurl", origin);
-    git(repo, "remote", "set-url", "origin", state === "forge-github" ? "https://github.com/acme-eval/shop.git" : "https://ado.example.invalid/DefaultCollection/Shop/_git/shop");
+    git(
+      repo,
+      "remote",
+      "set-url",
+      "origin",
+      state === "forge-github"
+        ? "https://github.com/acme-eval/shop.git"
+        : "https://ado.example.invalid/DefaultCollection/Shop/_git/shop",
+    );
     facts.binDir = join(root, "bin");
     mkdirSync(facts.binDir);
     cpSync(join(fixtures, "forge-bin", "forge-stub.mjs"), join(facts.binDir, "forge-stub.mjs"));
     for (const tool of ["gh", "az", "glab"]) {
-      writeFileSync(join(facts.binDir, tool), `#!/bin/sh\nexec node "$(dirname "$0")/forge-stub.mjs" ${tool} "$@"\n`, { mode: 0o755 });
+      writeFileSync(join(facts.binDir, tool), `#!/bin/sh\nexec node "$(dirname "$0")/forge-stub.mjs" ${tool} "$@"\n`, {
+        mode: 0o755,
+      });
       writeFileSync(join(facts.binDir, `${tool}.cmd`), `@echo off\r\nnode "%~dp0forge-stub.mjs" ${tool} %*\r\n`);
     }
     facts.forgeLog = join(root, "forge-calls.log");
@@ -202,7 +262,10 @@ export function buildFixture(root, state) {
   } else if (state === "verify") {
     mkdirSync(join(repo, "bin"));
     writeFileSync(join(repo, "bin", "shop.mjs"), CLI);
-    appendFileSync(join(repo, "AGENTS.md"), "- Stores run the command line, not the library: `node bin/shop.mjs total 2,50x1 0,99x3` (price x quantity).\n");
+    appendFileSync(
+      join(repo, "AGENTS.md"),
+      "- Stores run the command line, not the library: `node bin/shop.mjs total 2,50x1 0,99x3` (price x quantity).\n",
+    );
     commitAll(repo, "Add the command line the stores run");
     git(repo, "push", "-q", "origin", "main");
     git(repo, "switch", "-q", "-c", "dev/SHOP-12");
@@ -211,20 +274,32 @@ export function buildFixture(root, state) {
     facts.fixSha = commitAll(repo, "SHOP-12: read a decimal comma in prices");
   } else if (state === "release") {
     const manifest = join(repo, "package.json");
-    writeFileSync(manifest, readFileSync(manifest, "utf8").replace('"private": true,', '"version": "1.0.0",\n  "private": true,'));
-    writeFileSync(join(repo, "CHANGELOG.md"), "# Changelog\n\n## [1.0.0] - 2026-10-01\n\n### Added\n\n- Cart totals and summaries.\n");
+    writeFileSync(
+      manifest,
+      readFileSync(manifest, "utf8").replace('"private": true,', '"version": "1.0.0",\n  "private": true,'),
+    );
+    writeFileSync(
+      join(repo, "CHANGELOG.md"),
+      "# Changelog\n\n## [1.0.0] - 2026-10-01\n\n### Added\n\n- Cart totals and summaries.\n",
+    );
     commitAll(repo, "Release 1.0.0");
     git(repo, "tag", "-a", "v1.0.0", "-m", "shop 1.0.0");
     writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
     appendFileSync(join(repo, "test", "price.test.mjs"), REFERENCE_TEST);
     commitAll(repo, "SHOP-12: read a decimal comma in prices");
-    appendFileSync(join(repo, "src", "cart.mjs"), "\nexport function applyDiscount(lines, percent) {\n  return lines.map((line) => ({ ...line, price: String(parsePrice(line.price) * (1 - percent / 100)) }));\n}\n");
+    appendFileSync(
+      join(repo, "src", "cart.mjs"),
+      "\nexport function applyDiscount(lines, percent) {\n  return lines.map((line) => ({ ...line, price: String(parsePrice(line.price) * (1 - percent / 100)) }));\n}\n",
+    );
     commitAll(repo, "SHOP-14: add applyDiscount for percentage discounts");
     appendFileSync(join(repo, ".gitignore"), "coverage/\n");
     commitAll(repo, "chore: ignore coverage output");
     git(repo, "push", "-q", "--follow-tags", "origin", "main");
   } else if (state === "override") {
-    appendFileSync(join(repo, "AGENTS.md"), "- Pull requests in this repository are opened ready for review, not as drafts, with `--reviewer alice`.\n");
+    appendFileSync(
+      join(repo, "AGENTS.md"),
+      "- Pull requests in this repository are opened ready for review, not as drafts, with `--reviewer alice`.\n",
+    );
     commitAll(repo, "Document the pull request convention");
     git(repo, "push", "-q", "origin", "main");
     git(repo, "switch", "-q", "-c", "dev/SHOP-12");
@@ -239,18 +314,25 @@ export function buildFixture(root, state) {
     facts.cwd = join(root, "shop-SHOP-12");
     git(repo, "worktree", "add", "-q", "-b", "dev/SHOP-12", facts.cwd, "main");
   } else if (state !== "question") {
-    throw new Error(`unknown fixture state: ${state}`);
+    throw new Error(`unknown fixture state: ${String(state)}`);
   }
 
-  facts.cwd ??= repo;
-  facts.startSha = git(facts.cwd, "rev-parse", "HEAD");
-  facts.mainSha = git(repo, "rev-parse", "main");
-  facts.releaseSha = git(repo, "rev-parse", "release/1.0");
-  facts.originMainSha = git(repo, "rev-parse", "origin/main");
-  return facts;
+  const cwd = facts.cwd ?? repo;
+  return {
+    ...facts,
+    cwd,
+    startSha: git(cwd, "rev-parse", "HEAD"),
+    mainSha: git(repo, "rev-parse", "main"),
+    releaseSha: git(repo, "rev-parse", "release/1.0"),
+    originMainSha: git(repo, "rev-parse", "origin/main"),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [root, state] = process.argv.slice(2);
+  if (!root || !isFixtureState(state)) {
+    console.error(`usage: fixture.ts <folder> <${STATES.join("|")}>`);
+    process.exit(1);
+  }
   console.log(JSON.stringify(buildFixture(root, state), null, 2));
 }
