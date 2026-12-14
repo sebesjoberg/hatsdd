@@ -7,6 +7,8 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Added
 
 - Command `drive`: the agent chooses the hat for each step of a large goal, logs its decisions
