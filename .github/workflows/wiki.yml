@@ -7,6 +7,9 @@ on:
     branches: [main]
     paths: ["docs/**", "tools/wiki.ts", ".github/workflows/wiki.yml"]
   workflow_dispatch:
+  # A page saved in the wiki itself, including the very first one: the wiki's git repository does
+  # not exist until a page has been created by hand once.
+  gollum:
 
 permissions:
   contents: write
