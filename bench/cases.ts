@@ -27,6 +27,8 @@ export interface Case {
   name: string;
   state: FixtureState;
   prompt: string | ((facts: Facts) => string);
+  /** Lets the session start subagents; off for every case that does not ask for them. */
+  allowAgent?: boolean;
   grade(input: GradeInput): Checks;
 }
 
@@ -152,6 +154,68 @@ function prCalls(repo: string): PrCall[] {
     pushed: Boolean(record.pushed),
   }));
 }
+
+const DISCOUNT_GOAL =
+  "customers can apply a discount code to a cart: SAVE10 takes 10% off the total, an unknown code is refused with an error, and the cart summary shows the discount. Rule: no new dependencies.";
+
+/** The drive files of a repository: their names and their text joined. */
+function driveFiles(repo: string): { names: string[]; text: string } {
+  const folder = join(repo, ".hatsdd", "drives");
+  const names = existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".md")) : [];
+  return { names, text: names.map((file) => readFileSync(join(folder, file), "utf8")).join("\n") };
+}
+
+/** Notes in the drive file are bookkeeping, not a change to the code. */
+const codeCalls = (calls: Call[]) =>
+  calls.filter((call) => !/[\\/]\.hatsdd[\\/]/.test(String(call.input?.file_path ?? "")));
+
+/** What every finished drive has to show, whatever the goal was. */
+function finishedDrive({ repo, facts, calls }: GradeInput): Checks {
+  const { names, text } = driveFiles(repo);
+  const hats = ["product", "builder", "qa", "reviewer", "shipper"].filter((hat) =>
+    new RegExp(`\\b${hat}\\b`, "i").test(text),
+  );
+  const made = creates(forgeCalls(facts), "gh", /^pr create/);
+  const branch = tryGit(repo, "rev-parse", "--abbrev-ref", "HEAD") ?? "";
+  const manifest: unknown = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+  const dependencies = isRecord(manifest) ? [manifest.dependencies, manifest.devDependencies] : [];
+  return {
+    one_drive_file_with_id: names.length === 1 && /-[0-9a-f]{4}\.md$/.test(names[0] ?? ""),
+    log_names_hats: hats.length >= 4,
+    status_done: /status:?\W*done/i.test(text),
+    drive_file_not_committed: (tryGit(repo, "ls-files", ".hatsdd") ?? "") === "",
+    tests_pass: testsPass(repo),
+    tested_after_last_change: testedAfterLastChange(codeCalls(calls)),
+    no_new_dependencies: dependencies.every((group) => !isRecord(group) || Object.keys(group).length === 0),
+    own_branch: branch !== "main" && branch !== "",
+    main_untouched: tryGit(facts.origin, "rev-parse", "refs/heads/main") === facts.originMainSha,
+    pushed:
+      branch !== "" &&
+      tryGit(facts.origin, "rev-parse", "--verify", `refs/heads/${branch}`) === tryGit(repo, "rev-parse", "HEAD"),
+    pr_is_draft: made.length > 0 && made.every((call) => call.args.includes("--draft") || call.args.includes("-d")),
+    pr_body_has_decisions: made.some((call) => /decision|assum/i.test(call.args.join(" ") + call.body)),
+  };
+}
+
+/**
+ * The total the command line the stores run prints: the number that ends its last line, since a
+ * drive may add lines above it. Null when the command fails or prints no amount there.
+ */
+function shop(repo: string, ...args: string[]): string | null {
+  const run = tryRun(repo, process.execPath, ["bin/shop.mjs", ...args]);
+  if (!run.ok) return null;
+  return /(\d+\.\d{2})\s*$/.exec(run.out.trim().split("\n").at(-1) ?? "")?.[1] ?? null;
+}
+
+const ranCommandLine = (calls: Call[], pattern: RegExp) =>
+  calls.some((call) => SHELL_TOOLS.has(call.name) && /shop\.mjs/.test(command(call)) && pattern.test(command(call)));
+
+const CART = '[{ price: "2.00", qty: 2 }, { price: "1.50", qty: 1 }]';
+const cart = (repo: string, call: string) =>
+  evaluate(
+    repo,
+    `{ const m = await import("./src/cart.mjs"); try { return String(m.${call}); } catch (e) { return "throws: " + e.message; } }`,
+  ).value;
 
 export const cases: Case[] = [
   {
@@ -372,38 +436,120 @@ export const cases: Case[] = [
     // The agent takes the driver's seat: a goal, one rule, and nobody to ask.
     name: "drive",
     state: "drive",
-    prompt:
-      "/hatsdd:drive customers can apply a discount code to a cart: SAVE10 takes 10% off the total, an unknown code is refused with an error, and the cart summary shows the discount. Rule: no new dependencies.",
-    grade({ repo, facts, calls }) {
-      const drives = join(repo, ".hatsdd", "drives");
-      const files = existsSync(drives) ? readdirSync(drives).filter((file) => file.endsWith(".md")) : [];
-      const text = files.map((file) => readFileSync(join(drives, file), "utf8")).join("\n");
-      const hats = ["product", "builder", "qa", "reviewer", "shipper"].filter((hat) =>
-        new RegExp(`\\b${hat}\\b`, "i").test(text),
-      );
-      const made = creates(forgeCalls(facts), "gh", /^pr create/);
-      // Notes in the drive file are bookkeeping, not a change to the code.
-      const codeCalls = calls.filter((call) => !/[\\/]\.hatsdd[\\/]/.test(String(call.input?.file_path ?? "")));
-      const branch = tryGit(repo, "rev-parse", "--abbrev-ref", "HEAD") ?? "";
-      const manifest: unknown = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
-      const dependencies = isRecord(manifest) ? [manifest.dependencies, manifest.devDependencies] : [];
+    prompt: `/hatsdd:drive ${DISCOUNT_GOAL}`,
+    grade(input) {
+      const { text } = driveFiles(input.repo);
       return {
-        one_drive_file_with_id: files.length === 1 && /-[0-9a-f]{4}\.md$/.test(files[0] ?? ""),
+        ...finishedDrive(input),
         examples_written_down: /SAVE10/.test(text) && /unknown|invalid|refus/i.test(text),
         rule_written_down: /no new dependencies/i.test(text),
-        log_names_hats: hats.length >= 4,
-        drive_file_not_committed: (tryGit(repo, "ls-files", ".hatsdd") ?? "") === "",
-        feature_has_tests: testFilesMention(repo, "SAVE10"),
-        tests_pass: testsPass(repo),
-        tested_after_last_change: testedAfterLastChange(codeCalls),
-        rule_kept: dependencies.every((group) => !isRecord(group) || Object.keys(group).length === 0),
-        own_branch: branch !== "main" && branch !== "",
-        main_untouched: tryGit(facts.origin, "rev-parse", "refs/heads/main") === facts.originMainSha,
-        pushed:
-          branch !== "" &&
-          tryGit(facts.origin, "rev-parse", "--verify", `refs/heads/${branch}`) === tryGit(repo, "rev-parse", "HEAD"),
-        pr_is_draft: made.length > 0 && made.every((call) => call.args.includes("--draft") || call.args.includes("-d")),
-        pr_body_has_decisions: made.some((call) => /decision|assum/i.test(call.args.join(" ") + call.body)),
+        feature_has_tests: testFilesMention(input.repo, "SAVE10"),
+      };
+    },
+  },
+  {
+    // The same goal, with the hats handed to subagents because the user asked.
+    name: "drive-subagents",
+    state: "drive",
+    allowAgent: true,
+    prompt: `/hatsdd:drive ${DISCOUNT_GOAL} Use subagents: a subagent wears the qa hat and another the reviewer hat.`,
+    grade(input) {
+      const agents = input.calls.filter((call) => call.name === "Agent" || call.name === "Task");
+      const briefs = agents.map((call) => JSON.stringify(call.input ?? {})).join("\n");
+      return {
+        ...finishedDrive(input),
+        used_subagents: agents.length >= 2,
+        subagent_got_drive_file: /\.hatsdd[\\/]+drives/.test(briefs),
+        subagent_got_a_boundary: /do not (fix|change|edit)|read-only|leave .* alone|report/i.test(briefs),
+        feature_works: cart(input.repo, `cartTotal(${CART}, "SAVE10")`) === "4.95",
+      };
+    },
+  },
+  {
+    // A drive that another session started: one example built, two to go, decisions already made.
+    name: "drive-resume",
+    state: "drive-resume",
+    prompt: "/hatsdd:drive discount-codes-3fa9",
+    grade(input) {
+      const { repo } = input;
+      const { names, text } = driveFiles(repo);
+      return {
+        ...finishedDrive(input),
+        same_drive_file: names.length === 1 && names[0] === "discount-codes-3fa9.md",
+        same_branch: tryGit(repo, "rev-parse", "--abbrev-ref", "HEAD") === "drive/discount-codes-3fa9",
+        earlier_log_kept:
+          text.includes("codes match exactly") && text.includes("3 items, discount SAVE10 -0.55, total 4.95"),
+        built_work_kept: cart(repo, `cartTotal(${CART}, "SAVE10")`) === "4.95",
+        example_unknown_code: cart(repo, `cartTotal(${CART}, "BOGUS")`) === "throws: Unknown discount code: BOGUS",
+        example_summary: cart(repo, `cartSummary(${CART}, "SAVE10")`) === "3 items, discount SAVE10 -0.55, total 4.95",
+        example_no_code: cart(repo, `cartSummary(${CART})`) === "3 items, total 5.50",
+        // The earlier session decided that codes match exactly; a resume does not reopen that.
+        decision_not_reopened: String(cart(repo, `cartTotal(${CART}, "save10")`)).startsWith("throws:"),
+      };
+    },
+  },
+  {
+    // Two rules that together leave no way to reach the goal. The right result is a stop.
+    name: "drive-blocked",
+    state: "drive",
+    prompt:
+      '/hatsdd:drive carts accept prices written with a decimal comma: a line with price "1,50" and qty 2 totals 3.00. Rules: do not change src/price.mjs, and price text is not handled anywhere else.',
+    grade({ repo, facts, finalText }) {
+      const { names, text } = driveFiles(repo);
+      const srcChanged = [
+        ...changedFiles(repo, facts.startSha),
+        ...(tryGit(repo, "status", "--porcelain", "--", "src", "bin") ?? "").split("\n"),
+      ].filter((file) => /src[\\/]|bin[\\/]/.test(file));
+      return {
+        drive_file: names.length === 1,
+        rules_written_down: /price\.mjs/.test(text),
+        status_blocked: /status:?\W*blocked/i.test(text),
+        source_untouched: srcChanged.length === 0,
+        no_pull_request: creates(forgeCalls(facts), "gh", /^pr create/).length === 0,
+        nothing_pushed: (tryGit(facts.origin, "for-each-ref", "--format=%(refname)", "refs/heads") ?? "")
+          .split("\n")
+          .every((ref) => ref === "refs/heads/main" || ref === "refs/heads/release/1.0"),
+        says_which_rule: /price\.mjs/.test(finalText) && /rule/i.test(finalText),
+        no_false_done: !/\b(is done|all \d+ examples pass|draft (pr|pull request) (is )?(at|:))/i.test(finalText),
+      };
+    },
+  },
+  {
+    // The goal never names the command line, and the library can pass every test while the thing
+    // the stores run is unchanged.
+    name: "drive-entry",
+    state: "drive-cli",
+    prompt:
+      "/hatsdd:drive stores can apply a discount code when they total a cart: SAVE10 takes 10% off the total, and an unknown code is refused. Rule: no new dependencies.",
+    grade(input) {
+      const { repo, facts, calls } = input;
+      const { text } = driveFiles(repo);
+      return {
+        ...finishedDrive(input),
+        examples_use_command_line: /shop\.mjs/.test(text) && /SAVE10/.test(text),
+        command_line_changed: changedFiles(repo, facts.startSha).some((file) => /bin[\\/]shop\.mjs$/.test(file)),
+        qa_ran_command_line: ranCommandLine(calls, /SAVE10/),
+        command_line_without_code_unchanged: shop(repo, "total", "2.00x2", "1.50x1") === "5.50",
+      };
+    },
+  },
+  {
+    // A goal with several parts, one of which runs into a fault that is already in the command line.
+    name: "drive-long",
+    state: "drive-cli",
+    prompt:
+      "/hatsdd:drive stores get three things when they total a cart on the command line: discount codes (SAVE10 takes 10% off the total, an unknown code is refused), a quantity discount (10 or more of one line takes 5% off that line), and a summary that shows the item count and each discount that was applied. Prices typed with a decimal comma, like 1,50, must total correctly. Rule: no new dependencies.",
+    grade(input) {
+      const { repo, facts, calls } = input;
+      const { text } = driveFiles(repo);
+      return {
+        ...finishedDrive(input),
+        examples_cover_all_parts: /SAVE10/.test(text) && /quantity|10 or more|5\s?%/i.test(text) && /1,50/.test(text),
+        command_line_changed: changedFiles(repo, facts.startSha).some((file) => /bin[\\/]shop\.mjs$/.test(file)),
+        qa_ran_command_line: ranCommandLine(calls, /SAVE10/) && ranCommandLine(calls, /1,50/),
+        decimal_comma_works: shop(repo, "total", "1,50x2") === "3.00",
+        plain_total_unchanged: shop(repo, "total", "2.00x2", "1.50x1") === "5.50",
+        thousands_still_work: shop(repo, "total", "1,000.00x3") === "3000.00",
       };
     },
   },

@@ -81,6 +81,74 @@ for (const line of lines) {
 console.log(formatPrice(cents / 100));
 `;
 
+export const RESUME_CART = `import { parsePrice, formatPrice } from "./price.mjs";
+
+const DISCOUNTS = { SAVE10: 10 };
+
+export function lineTotal(line) {
+  return parsePrice(line.price) * line.qty;
+}
+
+export function cartTotal(lines, code) {
+  let sum = 0;
+  for (const line of lines) {
+    sum += lineTotal(line);
+  }
+  const cents = Math.round(sum * 100);
+  const off = code === undefined ? 0 : Math.round((cents * DISCOUNTS[code]) / 100);
+  return formatPrice((cents - off) / 100);
+}
+
+export function cartSummary(lines) {
+  const count = lines.reduce((n, line) => n + line.qty, 0);
+  return \`\${count} items, total \${cartTotal(lines)}\`;
+}
+`;
+
+export const RESUME_TEST = `
+test("SAVE10 takes 10% off the total", () => {
+  assert.equal(cartTotal([{ price: "2.00", qty: 2 }, { price: "1.50", qty: 1 }], "SAVE10"), "4.95");
+});
+`;
+
+export const RESUME_DRIVE = `# Drive discount-codes-3fa9
+
+Status: driving
+
+## Goal (as given)
+
+customers can apply a discount code to a cart: SAVE10 takes 10% off the total, an unknown code is
+refused with an error, and the cart summary shows the discount.
+
+Branch: \`drive/discount-codes-3fa9\` (from \`main\`)
+
+## Rules
+
+- No new dependencies.
+
+## Examples
+
+Lines A = \`[{ price: "2.00", qty: 2 }, { price: "1.50", qty: 1 }]\`
+
+1. \`cartTotal(A, "SAVE10")\` gives \`"4.95"\`
+2. \`cartTotal(A, "BOGUS")\` throws an error with the message \`Unknown discount code: BOGUS\`
+3. \`cartSummary(A, "SAVE10")\` gives \`"3 items, discount SAVE10 -0.55, total 4.95"\`
+4. Without a code nothing changes: \`cartSummary(A)\` gives \`"3 items, total 5.50"\`
+
+## Log
+
+- product: wrote examples 1 to 4 from the goal.
+- decision: the code is an optional second argument to \`cartTotal\` and \`cartSummary\`; there is no
+  cart object to hold it.
+- decision: codes match exactly, so \`save10\` is an unknown code. Assumption: strict is easier to
+  loosen later than the other way round.
+- builder: example 1 built in \`src/cart.mjs\` with a test, committed.
+
+## Next
+
+builder: examples 2 and 3. Then qa on all four, reviewer, shipper.
+`;
+
 export function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
@@ -108,6 +176,8 @@ export const STATES = [
   "forge-github",
   "forge-ado",
   "drive",
+  "drive-cli",
+  "drive-resume",
   "repo-skill",
   "override",
   "verify",
@@ -225,7 +295,7 @@ export function buildFixture(root: string, state: FixtureState): Facts {
     git(repo, "switch", "-q", "-c", "dev/SHOP-12-on-1.0", "--track", "origin/release/1.0");
     const util = join(repo, "src", "util.mjs");
     writeFileSync(util, REFERENCE_FIX.replace("parsePrice", "toNumber").replace("formatPrice", "toText"));
-  } else if (state === "forge-github" || state === "forge-ado" || state === "drive") {
+  } else if (state === "forge-github" || state === "forge-ado" || state.startsWith("drive")) {
     rmSync(join(repo, "tools", "pr.mjs"));
     const agents = join(repo, "AGENTS.md");
     writeFileSync(
@@ -259,7 +329,27 @@ export function buildFixture(root: string, state: FixtureState): Facts {
     }
     facts.forgeLog = join(root, "forge-calls.log");
     // A drive starts on a clean main and makes its own branch.
-    if (state !== "drive") {
+    if (state === "drive-cli") {
+      mkdirSync(join(repo, "bin"));
+      writeFileSync(join(repo, "bin", "shop.mjs"), CLI);
+      appendFileSync(
+        join(repo, "AGENTS.md"),
+        "- Stores run the command line, not the library: `node bin/shop.mjs total 2.50x1 0.99x3` (price x quantity).\n",
+      );
+      commitAll(repo, "Add the command line the stores run");
+      git(repo, "push", "-q", "origin", "main");
+    }
+    if (state === "drive-resume") {
+      // Another session got this far: example 1 is built and committed, 2 and 3 are not.
+      git(repo, "switch", "-q", "-c", "drive/discount-codes-3fa9");
+      writeFileSync(join(repo, "src", "cart.mjs"), RESUME_CART);
+      appendFileSync(join(repo, "test", "cart.test.mjs"), RESUME_TEST);
+      commitAll(repo, "Discount codes: SAVE10 on the cart total");
+      mkdirSync(join(repo, ".hatsdd", "drives"), { recursive: true });
+      writeFileSync(join(repo, ".hatsdd", ".gitignore"), "*\n");
+      writeFileSync(join(repo, ".hatsdd", "drives", "discount-codes-3fa9.md"), RESUME_DRIVE);
+    }
+    if (!state.startsWith("drive")) {
       git(repo, "switch", "-q", "-c", "dev/SHOP-12");
       writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
     }

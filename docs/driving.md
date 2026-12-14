@@ -52,7 +52,10 @@ few steps, and take the seat back by just typing the next request yourself.
 
 ## What is and is not known
 
-`drive` is a hand-run command and has no measurement behind it yet. The known weak spot is that
-the agent checks its own work. The defence is that the examples are fixed before building and
-are run against the real entry point; a bench case with an example that is easy to fake is the
-test it still owes.
+`drive` passes six bench cases on two models: a plain drive, subagents wearing hats, a resume, a
+rule that blocks the way, a goal that never names the real entry point, and a goal with several
+parts. See [bench/RESULTS.md](../bench/RESULTS.md).
+
+The known weak spot is that the agent checks its own work. The defence is that the examples are
+fixed before building and are run against the real entry point. What is still untested: a drive
+long enough to fill a context, and an example that could only pass by cheating.

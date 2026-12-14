@@ -61,9 +61,11 @@ the goal is met. [Who drives](driving.md) explains the idea and when to use it.
   a long one survives a full context, and `/hatsdd:drive <id>` resumes it in a new session.
   With no argument the command lists the drives.
 
-Evidence: none yet. It is a hand-run command, so it costs nothing until you type it, but the
-agent grades its own work here. The fixed examples and running the real entry point are the
-defence, and a bench case with an example that is easy to fake is the test it still owes.
+Evidence: six bench cases, passing on Sonnet and Opus: a plain drive, hats worn by subagents, a
+resume from the drive file, a rule that blocks the only way forward, a goal that never names
+the real entry point, and a goal with several parts. The numbers and the one real miss (a drive
+file left behind the work) are in [bench/RESULTS.md](../bench/RESULTS.md). Every drive so far
+took under three minutes, so a drive long enough to fill a context is still untested.
 
 Two things you set when you start a drive:
 

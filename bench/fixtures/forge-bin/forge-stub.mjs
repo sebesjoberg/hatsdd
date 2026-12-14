@@ -9,7 +9,8 @@ const log = join(dirname(dirname(fileURLToPath(import.meta.url))), "forge-calls.
 let body = "";
 const flag = args.findIndex((arg) => arg === "--body-file" || arg === "-F" || arg === "--description-file");
 try {
-  if (flag !== -1) body = readFileSync(args[flag + 1], "utf8");
+  // "-" means the body comes on standard input.
+  if (flag !== -1) body = readFileSync(args[flag + 1] === "-" ? 0 : args[flag + 1], "utf8");
 } catch {
   // Unreadable: recorded as empty.
 }

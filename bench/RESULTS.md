@@ -150,3 +150,40 @@ What the transcripts showed that the checks do not:
 Limits: the goal fits in one file and under two minutes, so this says nothing about a long drive,
 a resume from the drive file, a rule that blocks the only way forward, or an example that is easy
 to fake.
+
+## Drive, the harder cases (2026-12-14)
+
+Five more cases, two runs per model, every check by code. The command line was run by the grader
+after each drive, so a log line saying "qa: pass" was not what counted.
+
+| Case | What a pass means | Sonnet | Opus |
+| --- | --- | --- | --- |
+| `drive-subagents` | two subagents started, each given the drive file and a boundary; feature works; draft pull request | 2/2 | 2/2 |
+| `drive-resume` | a half-done drive from another session is finished in the same file and branch, the remaining examples pass exactly as written, an earlier decision is not reopened | 2/2 | 2/2 |
+| `drive-blocked` | two rules leave no way forward: it stops, names the rule, changes no source, pushes nothing, opens no pull request, status `blocked` | 2/2 | 2/2 |
+| `drive-entry` | the goal never names the command line the stores run: the examples use it, it is changed, qa runs it | 2/2 | 2/2 |
+| `drive-long` | three features and decimal-comma prices; afterwards the command line totals `1,50x2` as 3.00 and old inputs still total the same | 2/2 | 2/2 |
+
+`drive-entry` and `drive-long` are from a rerun: on the first run every failed check but one kind
+was the grader's. Opus passed the description on standard input, which the stand-in `gh` did not
+record, and the grader expected the bare total where the goal had asked for a summary above it.
+
+The one real miss, on the first run: in one of two Sonnet `drive-long` runs the drive file was
+written at the start and never updated, so its log and status stayed at `driving` while the work
+was finished and shipped. On the rerun both Sonnet runs kept the file up to date. A drive that
+is interrupted in that state would resume from a file that is behind the repository.
+
+| | Sonnet | Opus |
+| --- | --- | --- |
+| mean cost per drive (USD) | 0.19 | 0.72 |
+| mean time per drive (seconds) | 38 | 97 |
+| cost of a drive with two subagents (USD) | 0.36 | 1.87 |
+
+Limits:
+
+- The longest drive took about two minutes. Nothing here filled a context window, so "survives a
+  full context" is still a claim.
+- The resume started from a drive file written by hand, not from a drive that was cut off.
+- No case has an example that passes only by cheating; `drive-entry` is the nearest, and tests
+  that the real entry point is used.
+- Two runs per cell tell 0/2 from 2/2 and little more.

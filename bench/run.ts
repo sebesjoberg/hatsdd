@@ -192,6 +192,7 @@ interface Session {
   model: string;
   pluginDir: string | null;
   binDir?: string;
+  allowAgent?: boolean;
 }
 
 interface ChildResult {
@@ -200,7 +201,7 @@ interface ChildResult {
   stderr: string;
 }
 
-function runClaude({ cwd, root, prompt, model, pluginDir, binDir }: Session): Promise<ChildResult> {
+function runClaude({ cwd, root, prompt, model, pluginDir, binDir, allowAgent }: Session): Promise<ChildResult> {
   const args = [
     "-p",
     "--model",
@@ -215,9 +216,9 @@ function runClaude({ cwd, root, prompt, model, pluginDir, binDir }: Session): Pr
     "--permission-mode",
     "acceptEdits",
     "--allowedTools",
-    TOOLS.join(","),
+    [...TOOLS, ...(allowAgent ? ["Agent"] : [])].join(","),
     "--disallowedTools",
-    "Agent,WebFetch,WebSearch",
+    allowAgent ? "WebFetch,WebSearch" : "Agent,WebFetch,WebSearch",
     "--setting-sources",
     "project,local",
     "--settings",
@@ -302,6 +303,7 @@ async function runOne(job: Job): Promise<RunRecord> {
     prompt,
     model: job.model,
     pluginDir: job.variant.pluginDir,
+    allowAgent: job.item.allowAgent,
   });
   writeFileSync(join(outDir, `${id}.jsonl`), child.stdout);
   const transcript = parseTranscript(child.stdout);
