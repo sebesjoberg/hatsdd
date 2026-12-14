@@ -3,7 +3,7 @@ name: work-item
 description: >-
   Implement a ticket: a user story, a feature or a bug fix. Use when the user
   gives a ticket id or pastes a ticket and wants it built or fixed ("US 123",
-  "RS-456: ...", "fix this bug", "implement this"), or says "go ahead" on one.
+  "PROJ-456: ...", "fix this bug", "implement this"), or says "go ahead" on one.
 ---
 
 # Work item

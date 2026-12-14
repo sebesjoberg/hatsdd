@@ -7,6 +7,11 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+### Changed
+
+- The README and the wiki index separate the hats from what applies under every hat and from
+  the commands.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

@@ -33,26 +33,41 @@ other agents.
 
 ## What is in it
 
+Not everything is a hat. There are three kinds of thing here.
+
+### Hats, and the playbook each one follows
+
+A hat is a job with a boundary. These are the only parts that are hats.
+
+| Hat | Playbook | What it does |
+| --- | --- | --- |
+| product | `spec` | A wish becomes a spec: what happens today, examples with expected results, what is out, open questions. Nothing is built. |
+| builder | `work-item` | Implement a ticket: goal, size check, repo rules, reproduce, fix, test, hand over locally. |
+| qa | none | Runs the real entry point and reports; the code is left as it is. |
+| shipper | `finish` | "make a pr": checks, commit, push, draft pull request, with no questions in between. |
+| release | `release` | Cut a version: number from what changed, changelog, pull request; the tag follows the merge. |
+| release | `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
+| detective | `investigate` | Read-only; ends in a verdict with evidence. |
+| reviewer | `review` | A thorough review in three passes, every finding verified before it is reported. In the session, or with subagents when you say so. |
+| dreamer | none | A few directions grounded in what exists, and one pick. |
+
+### Underneath every hat
+
+These apply whichever hat is on.
+
 | Part | What it does |
 | --- | --- |
-| Working agreements (`context/core.md`) | Under 400 words put into every session by a `SessionStart` hook: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, a work branch is pushed under its own name, trackers and shared databases are written to only on request, stay inside the current working tree. |
-| `spec` | A wish becomes a spec: what happens today, examples with expected results, what is out, open questions. Nothing is built. |
-| `work-item` | Implement a ticket: goal, size check, repo rules, reproduce, fix, test, hand over locally. |
-| `finish` | "make a pr": checks, commit, push, draft pull request, with no questions in between. |
-| `release` | Cut a version: number from what changed, changelog, pull request; the tag follows the merge. |
-| `backport` | Carry a merged fix to release branches, adapted to each branch's shape, checked even when the pick is clean. |
-| `investigate` | Read-only; ends in a verdict with evidence. |
-| `review` | A thorough review in three passes, every finding verified before it is reported. In the session, or with subagents when you say so. |
-| `reflect` | Turns a correction into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
-| `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
+| Working agreements (`context/core.md`) | Under 400 words put into every session: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, a work branch is pushed under its own name, trackers and shared databases are written to only on request, stay inside the current working tree. |
 | Worktree guard (`hooks/guard-worktree.mjs`) | Blocks an edit that would land in the main checkout while the session works in a linked worktree, and names the right path. |
+| `reflect` | Turns what went wrong into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
+| `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
 
-The plugin holds no domain knowledge. A repository's own `AGENTS.md` and skills say how its code
-is written; hatsdd says how the work is run, and defers to the repository where they differ.
+HatsDD holds no domain knowledge. A repository's own `AGENTS.md` and skills say how its code is
+written; HatsDD says how the work is run, and defers to the repository where they differ.
 
 ### Commands
 
-Things to type when you want them. Each is its own command.
+Not hats either: ways of answering that work under any hat. Each is its own command.
 
 | Command | What you get |
 | --- | --- |

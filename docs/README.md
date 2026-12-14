@@ -24,8 +24,13 @@ it, and how to change it for yourself. The numbers themselves are in
 | release | [backport](playbooks/backport.md) | "fix this cp", "take this to 8.0" |
 | detective | [investigate](playbooks/investigate.md) | "why does X happen" |
 | reviewer | [review](playbooks/review.md) | "review this properly" |
-| (the method itself) | [reflect](playbooks/reflect.md) | `/hatsdd:reflect` |
-| (the method itself) | [new-playbook](playbooks/new-playbook.md) | `/hatsdd:new-playbook` |
+
+## Not hats
+
+Some parts belong to no hat and apply under all of them: the
+[working agreements](working-agreements.md), the [hooks](hooks.md), the [commands](commands.md),
+and two playbooks that maintain the method itself, [reflect](playbooks/reflect.md) and
+[new-playbook](playbooks/new-playbook.md).
 
 ## How to read the evidence lines
 
