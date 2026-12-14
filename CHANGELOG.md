@@ -7,6 +7,11 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+### Added
+
+- Command `drive`: the agent chooses the hat for each step of a large goal, logs its decisions
+  and stops at a draft pull request.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added

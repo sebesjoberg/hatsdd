@@ -74,6 +74,7 @@ Not hats either: ways of answering that work under any hat. Each is its own comm
 | Command | What you get |
 | --- | --- |
 | `/hatsdd:hat <name>` | That hat held for the rest of the session; work outside it is asked about first. |
+| `/hatsdd:drive <goal>` | The agent takes your seat too: it picks the hat for each step, logs its decisions, and stops at a draft pull request. |
 | `/hatsdd:duck [gentle\|straight\|harsh]` | A senior developer to think out loud with, at the bluntness you choose. |
 | `/hatsdd:eli5 [topic]` | A plain-words explanation, under 150 words. |
 | `/hatsdd:tldr` | Where things stand, read from the repository. |

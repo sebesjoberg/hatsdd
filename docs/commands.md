@@ -1,6 +1,6 @@
 # Commands
 
-Eight things to type when you want them. They are skills like the playbooks, but they describe
+Nine things to type when you want them. They are skills like the playbooks, but they describe
 a kind of answer, not a procedure, and none of them changes your code (`miss` writes one note in your home folder).
 
 | Command | Also starts on | What you get |
@@ -11,6 +11,7 @@ a kind of answer, not a procedure, and none of them changes your code (`miss` wr
 | `/hatsdd:handoff` | "hand this over", "I'm done for today" | A note for a reader who saw none of the session: goal, state, decisions, what was tried and dropped, what is open, traps. |
 | `/hatsdd:duck [level] [topic]` | "rubber duck", "talk this through with me" | A senior developer to think out loud with, one short turn at a time, each ending in one question. The level is `gentle`, `straight` (the default) or `harsh`; "gentler" and "harsher" change it, "thanks duck" ends it. |
 | `/hatsdd:miss [what]` | by hand only | Writes down something that just went wrong in real work, in `~/.hatsdd/field-notes.md`, and carries on. `reflect` reads the notes later. |
+| `/hatsdd:drive <goal>` | never by itself | Drives a large goal to a draft pull request without you steering each step. See below. |
 | `/hatsdd:grill [plan]` | "grill me", "ask me the hard questions" | One question per turn about a plan, each with the options and the one it would pick, until nothing is undecided. Ends with the decisions made and what is still open. |
 | `/hatsdd:challenge [what]` | "poke holes", "what am I missing" | The three strongest objections, each concrete, the cheapest alternative, and a verdict. If the plan holds up, it says so. |
 
@@ -38,3 +39,36 @@ fine".
 Duck, grill or challenge? `challenge` is one answer: the case against a plan, and a verdict.
 `grill` asks you the questions until the plan has no undecided parts. `duck` is a conversation
 in which you do the thinking and it keeps you honest.
+
+## Drive
+
+Most of the time you pick the hat and the agent wears it. `drive` is for the times you want to
+hand over the seat as well: you give a goal, and the agent chooses the hat for each step until
+the goal is met.
+
+- **No fixed order.** At each step it names what is missing most and picks the hat that produces
+  it. Choosing the hat is the job being handed over, so a fixed pipeline would miss the point.
+- **Boundaries still hold.** Qa that finds a fault reports it and does not fix it; the driver
+  then switches to builder, and that switch is a line in the log. The log line stands where
+  `/hatsdd:hat` would have asked you.
+- **Done is fixed before building.** The first step turns the goal into runnable examples. They
+  change only by going back to the product hat, with the change logged.
+- **Three orderings, nothing more:** examples before building; qa on every example and a review
+  of the whole diff before shipping; a step that failed twice is not retried the same way.
+- **It stops where you would want a say:** at a draft pull request, with the examples, their
+  results and the decision log in the description.
+- **State is in `.hatsdd/drive.md`,** so a long drive survives a full context and a new session
+  can pick it up.
+
+Evidence: none yet. It is a hand-run command, so it costs nothing until you type it, but the
+agent grades its own work here. The fixed examples and running the real entry point are the
+defence, and a bench case with an example that is easy to fake is the test it still owes.
+
+Two things you set when you start a drive:
+
+- **Rules.** Limits for the whole drive, typed with the goal or written under `## Rules` in the
+  drive file: "no new dependencies", "check in after every step". The driver can decide many
+  things on its own, but it cannot decide its way past a rule; it stops and tells you.
+- **Subagents.** Off unless you ask. Say "with subagents" and a hat may be worn by a subagent,
+  which gets the drive file and that hat's boundary. What it hands back is checked in your
+  session before it counts.
