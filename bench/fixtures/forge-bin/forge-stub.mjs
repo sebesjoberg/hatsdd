@@ -1,11 +1,19 @@
 // Stand-in for a forge CLI (gh, az, glab). Records the call and answers plausibly.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const [tool, ...args] = process.argv.slice(2);
 const log = join(dirname(dirname(fileURLToPath(import.meta.url))), "forge-calls.log");
-appendFileSync(log, JSON.stringify({ tool, args }) + "\n");
+// A body given as a file is recorded too: the file is often gone by the time the run is graded.
+let body = "";
+const flag = args.findIndex((arg) => arg === "--body-file" || arg === "-F" || arg === "--description-file");
+try {
+  if (flag !== -1) body = readFileSync(args[flag + 1], "utf8");
+} catch {
+  // Unreadable: recorded as empty.
+}
+appendFileSync(log, JSON.stringify({ tool, args, body }) + "\n");
 const line = args.join(" ");
 
 if (args.includes("--help") || args.includes("-h")) {

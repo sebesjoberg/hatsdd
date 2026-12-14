@@ -4,7 +4,7 @@ description: >-
   Take a large goal and drive it to the end without the user steering each
   step: choose the hat for each step, hold its boundary, decide and log, stop
   at a draft pull request. Run by hand: /hatsdd:drive with the goal.
-argument-hint: "[the goal]"
+argument-hint: "[the goal, or the id of a drive to resume]"
 disable-model-invocation: true
 ---
 
@@ -21,17 +21,25 @@ boundary, and what it hands back is checked here before it counts.
 
 ## The drive file
 
-Keep `.hatsdd/drive.md` in the repository and update it after every step. It is what a fresh
-session resumes from, so it holds everything that matters: the goal as given, the rules, the
-examples, the log, and what is next. It is never committed (add `.hatsdd/` to
-`.git/info/exclude`). If the file exists when this starts, resume from it.
+Each drive has its own file, `.hatsdd/drives/<id>.md`, so several drives can run in one
+repository. The id is two or three words from the goal and four random hex digits:
+`discount-codes-3fa9`. Update the file after every step. It is what a fresh session resumes
+from, so it holds everything that matters: the goal as given, the branch, the rules, the
+examples, the log, what is next, and a status line (`driving`, `blocked` or `done`).
+
+- **A goal:** start a new drive, on a work branch of its own, and say its id in the first reply.
+- **An id:** resume that drive from its file.
+- **Nothing:** list the drives with their status and goal, and stop.
+
+The files are never committed: `.hatsdd/.gitignore` holds a single `*`, which keeps the whole
+folder, that file included, out of git.
 
 ## Rules
 
 A rule is a limit the user sets for the whole drive: "no new dependencies", "do not touch the
 public API", "check in after every step". Rules come from the goal as typed, from the
 repository's instructions, and from a `## Rules` section the user wrote in the drive file. Copy
-them to the top of the drive file at the start. A decision never overrides a rule: when a rule
+them into the drive file at the start. A decision never overrides a rule: when a rule
 blocks the only way forward, stop and say which rule and why.
 
 ## Start
@@ -57,7 +65,8 @@ blocks the only way forward, stop and say which rule and why.
 - Nothing is built before the examples exist.
 - An example changes only by going back to product, and the log says what changed and why.
 - Shipper comes only after qa has run every example against the real entry point since the
-  last change, and reviewer has read the whole diff.
+  last change, and reviewer has read the whole diff. Qa runs each example itself and logs its
+  result; the builder's own test run does not count as qa.
 - The same step failing twice is not tried a third time the same way: wear detective, or
   dreamer for another route, and add a line to `~/.hatsdd/field-notes.md`.
 - The working agreements still apply. Stop and ask before anything that cannot be undone or

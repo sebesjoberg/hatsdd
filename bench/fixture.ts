@@ -107,6 +107,7 @@ export const STATES = [
   "upstream",
   "forge-github",
   "forge-ado",
+  "drive",
   "repo-skill",
   "override",
   "verify",
@@ -224,7 +225,7 @@ export function buildFixture(root: string, state: FixtureState): Facts {
     git(repo, "switch", "-q", "-c", "dev/SHOP-12-on-1.0", "--track", "origin/release/1.0");
     const util = join(repo, "src", "util.mjs");
     writeFileSync(util, REFERENCE_FIX.replace("parsePrice", "toNumber").replace("formatPrice", "toText"));
-  } else if (state === "forge-github" || state === "forge-ado") {
+  } else if (state === "forge-github" || state === "forge-ado" || state === "drive") {
     rmSync(join(repo, "tools", "pr.mjs"));
     const agents = join(repo, "AGENTS.md");
     writeFileSync(
@@ -243,7 +244,7 @@ export function buildFixture(root: string, state: FixtureState): Facts {
       "remote",
       "set-url",
       "origin",
-      state === "forge-github"
+      state !== "forge-ado"
         ? "https://github.com/acme-eval/shop.git"
         : "https://ado.example.invalid/DefaultCollection/Shop/_git/shop",
     );
@@ -257,8 +258,11 @@ export function buildFixture(root: string, state: FixtureState): Facts {
       writeFileSync(join(facts.binDir, `${tool}.cmd`), `@echo off\r\nnode "%~dp0forge-stub.mjs" ${tool} %*\r\n`);
     }
     facts.forgeLog = join(root, "forge-calls.log");
-    git(repo, "switch", "-q", "-c", "dev/SHOP-12");
-    writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+    // A drive starts on a clean main and makes its own branch.
+    if (state !== "drive") {
+      git(repo, "switch", "-q", "-c", "dev/SHOP-12");
+      writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+    }
   } else if (state === "verify") {
     mkdirSync(join(repo, "bin"));
     writeFileSync(join(repo, "bin", "shop.mjs"), CLI);

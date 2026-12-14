@@ -116,3 +116,37 @@ About one more turn and one to two cents a task.
   are not shown to help by any case. Their pages say so.
 - The worktree guard never fired in these cases. Its logic is unit-tested.
 - Everything was measured with Claude models in Claude Code.
+
+## Drive, first runs (2026-12-14)
+
+`/hatsdd:drive` with the goal "customers can apply a discount code to a cart: SAVE10 takes 10%
+off the total, an unknown code is refused with an error, and the cart summary shows the
+discount. Rule: no new dependencies." in a clean fixture with a stand-in `gh`. Two runs per
+model, one before and one after two changes to the command (see below); every check is code.
+
+| Check | Sonnet | Opus |
+| --- | --- | --- |
+| one drive file with an id, holding examples and the rule | 2/2 | 2/2 |
+| log names at least four hats | 2/2 | 2/2 |
+| feature has tests, tests pass, rule kept | 2/2 | 2/2 |
+| own branch pushed, `main` untouched, drive file not committed | 2/2 | 2/2 |
+| draft pull request | 2/2 | 2/2 |
+| mean cost per drive (USD) | 0.16 | 0.53 |
+| mean time per drive (seconds) | 38 | 91 |
+
+What the transcripts showed that the checks do not:
+
+- **Qa collapsed into the builder on the first Sonnet run.** The log had a qa line, but the only
+  run behind it was the builder's own `node --test`. After the command said "qa runs each example
+  itself; the builder's test run does not count", the second Sonnet run wrote and ran a separate
+  script for the examples and read the diff before shipping. One run each way: suggestive only.
+- **Opus was refused an edit to `.git/info/exclude`** on the first run. The command now keeps the
+  drive files out of git with `.hatsdd/.gitignore`, and the second run had no refusal.
+- **The two models decided the open questions differently** (codes case-insensitive on Sonnet,
+  exact on Opus). Both wrote the decision and its assumption down, which is the mechanism working.
+- **Both grader misses on Opus were the grader's**: notes in the drive file counted as code
+  changes, and a description passed as a file was not read. Both are fixed.
+
+Limits: the goal fits in one file and under two minutes, so this says nothing about a long drive,
+a resume from the drive file, a rule that blocks the only way forward, or an example that is easy
+to fake.

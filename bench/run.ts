@@ -94,6 +94,7 @@ const { values: options } = parseArgs({
     concurrency: { type: "string", default: "4" },
     "max-turns": { type: "string", default: "40" },
     "budget-usd": { type: "string", default: "1.50" },
+    "timeout-min": { type: "string", default: "15" },
     out: { type: "string", default: "" },
   },
 });
@@ -242,7 +243,7 @@ function runClaude({ cwd, root, prompt, model, pluginDir, binDir }: Session): Pr
     let stderr = "";
     child.stdout.on("data", (chunk) => (stdout += chunk));
     child.stderr.on("data", (chunk) => (stderr += chunk));
-    const timer = setTimeout(() => child.kill(), 15 * 60_000);
+    const timer = setTimeout(() => child.kill(), Number(options["timeout-min"]) * 60_000);
     child.on("close", (code) => {
       clearTimeout(timer);
       done({ code, stdout, stderr });

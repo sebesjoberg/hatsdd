@@ -10,7 +10,7 @@ tells the agent to do is at least a minor version.
 ### Added
 
 - Command `drive`: the agent chooses the hat for each step of a large goal, logs its decisions
-  and stops at a draft pull request.
+  and stops at a draft pull request. Each drive has its own file, `.hatsdd/drives/<id>.md`.
 
 ## [0.3.0] - 2026-12-14
 

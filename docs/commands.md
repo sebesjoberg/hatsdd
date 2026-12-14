@@ -57,8 +57,9 @@ the goal is met. [Who drives](driving.md) explains the idea and when to use it.
   of the whole diff before shipping; a step that failed twice is not retried the same way.
 - **It stops where you would want a say:** at a draft pull request, with the examples, their
   results and the decision log in the description.
-- **State is in `.hatsdd/drive.md`,** so a long drive survives a full context and a new session
-  can pick it up.
+- **Each drive has its own file,** `.hatsdd/drives/<id>.md`, so several can run in one repository,
+  a long one survives a full context, and `/hatsdd:drive <id>` resumes it in a new session.
+  With no argument the command lists the drives.
 
 Evidence: none yet. It is a hand-run command, so it costs nothing until you type it, but the
 agent grades its own work here. The fixed examples and running the real entry point are the

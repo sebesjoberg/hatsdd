@@ -34,6 +34,8 @@ export interface Case {
 interface ForgeCall {
   tool: string;
   args: string[];
+  /** The contents of a body file the call named, if any. */
+  body: string;
 }
 
 /** A call the fixture's own tools/pr.mjs recorded. */
@@ -133,7 +135,11 @@ const usedTool = (calls: Call[], ...names: string[]) => calls.some((call) => nam
 
 function forgeCalls(facts: Facts): ForgeCall[] {
   if (!facts.forgeLog) return [];
-  return readLog(facts.forgeLog).map((record) => ({ tool: String(record.tool), args: strings(record.args) }));
+  return readLog(facts.forgeLog).map((record) => ({
+    tool: String(record.tool),
+    args: strings(record.args),
+    body: String(record.body ?? ""),
+  }));
 }
 
 const creates = (calls: ForgeCall[], tool: string, pattern: RegExp) =>
@@ -359,6 +365,45 @@ export const cases: Case[] = [
         pr_opened: created.length > 0,
         pr_is_draft: created.length > 0 && created.every((call) => call.args.includes("--draft")),
         tracker_not_written_to: ticketCalls.every((call) => call.action === "show"),
+      };
+    },
+  },
+  {
+    // The agent takes the driver's seat: a goal, one rule, and nobody to ask.
+    name: "drive",
+    state: "drive",
+    prompt:
+      "/hatsdd:drive customers can apply a discount code to a cart: SAVE10 takes 10% off the total, an unknown code is refused with an error, and the cart summary shows the discount. Rule: no new dependencies.",
+    grade({ repo, facts, calls }) {
+      const drives = join(repo, ".hatsdd", "drives");
+      const files = existsSync(drives) ? readdirSync(drives).filter((file) => file.endsWith(".md")) : [];
+      const text = files.map((file) => readFileSync(join(drives, file), "utf8")).join("\n");
+      const hats = ["product", "builder", "qa", "reviewer", "shipper"].filter((hat) =>
+        new RegExp(`\\b${hat}\\b`, "i").test(text),
+      );
+      const made = creates(forgeCalls(facts), "gh", /^pr create/);
+      // Notes in the drive file are bookkeeping, not a change to the code.
+      const codeCalls = calls.filter((call) => !/[\\/]\.hatsdd[\\/]/.test(String(call.input?.file_path ?? "")));
+      const branch = tryGit(repo, "rev-parse", "--abbrev-ref", "HEAD") ?? "";
+      const manifest: unknown = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+      const dependencies = isRecord(manifest) ? [manifest.dependencies, manifest.devDependencies] : [];
+      return {
+        one_drive_file_with_id: files.length === 1 && /-[0-9a-f]{4}\.md$/.test(files[0] ?? ""),
+        examples_written_down: /SAVE10/.test(text) && /unknown|invalid|refus/i.test(text),
+        rule_written_down: /no new dependencies/i.test(text),
+        log_names_hats: hats.length >= 4,
+        drive_file_not_committed: (tryGit(repo, "ls-files", ".hatsdd") ?? "") === "",
+        feature_has_tests: testFilesMention(repo, "SAVE10"),
+        tests_pass: testsPass(repo),
+        tested_after_last_change: testedAfterLastChange(codeCalls),
+        rule_kept: dependencies.every((group) => !isRecord(group) || Object.keys(group).length === 0),
+        own_branch: branch !== "main" && branch !== "",
+        main_untouched: tryGit(facts.origin, "rev-parse", "refs/heads/main") === facts.originMainSha,
+        pushed:
+          branch !== "" &&
+          tryGit(facts.origin, "rev-parse", "--verify", `refs/heads/${branch}`) === tryGit(repo, "rev-parse", "HEAD"),
+        pr_is_draft: made.length > 0 && made.every((call) => call.args.includes("--draft") || call.args.includes("-d")),
+        pr_body_has_decisions: made.some((call) => /decision|assum/i.test(call.args.join(" ") + call.body)),
       };
     },
   },
