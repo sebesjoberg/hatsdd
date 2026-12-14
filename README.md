@@ -76,6 +76,7 @@ Not hats either: ways of answering that work under any hat. Each is its own comm
 | `/hatsdd:eli5 [topic]` | A plain-words explanation, under 150 words. |
 | `/hatsdd:tldr` | Where things stand, read from the repository. |
 | `/hatsdd:handoff` | A note for whoever continues the work. |
+| `/hatsdd:grill [plan]` | Questions you, one at a time, until every open decision in a plan is made. |
 | `/hatsdd:challenge [what]` | The strongest case against a plan, and a verdict. |
 | `/hatsdd:miss [what]` | Writes down something that just went wrong in real work, for later. |
 

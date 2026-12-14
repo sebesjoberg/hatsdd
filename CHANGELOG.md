@@ -7,6 +7,10 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+### Added
+
+- Command `grill`: questions the user about a plan until every open decision in it is made.
+
 ### Changed
 
 - The README and the wiki index separate the hats from what applies under every hat and from

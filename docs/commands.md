@@ -1,6 +1,6 @@
 # Commands
 
-Seven things to type when you want them. They are skills like the playbooks, but they describe
+Eight things to type when you want them. They are skills like the playbooks, but they describe
 a kind of answer, not a procedure, and none of them changes your code (`miss` writes one note in your home folder).
 
 | Command | Also starts on | What you get |
@@ -11,6 +11,7 @@ a kind of answer, not a procedure, and none of them changes your code (`miss` wr
 | `/hatsdd:handoff` | "hand this over", "I'm done for today" | A note for a reader who saw none of the session: goal, state, decisions, what was tried and dropped, what is open, traps. |
 | `/hatsdd:duck [level] [topic]` | "rubber duck", "talk this through with me" | A senior developer to think out loud with, one short turn at a time, each ending in one question. The level is `gentle`, `straight` (the default) or `harsh`; "gentler" and "harsher" change it, "thanks duck" ends it. |
 | `/hatsdd:miss [what]` | by hand only | Writes down something that just went wrong in real work, in `~/.hatsdd/field-notes.md`, and carries on. `reflect` reads the notes later. |
+| `/hatsdd:grill [plan]` | "grill me", "ask me the hard questions" | One question per turn about a plan, each with the options and the one it would pick, until nothing is undecided. Ends with the decisions made and what is still open. |
 | `/hatsdd:challenge [what]` | "poke holes", "what am I missing" | The three strongest objections, each concrete, the cheapest alternative, and a verdict. If the plan holds up, it says so. |
 
 ## Why these are not held to the eval rule
@@ -34,5 +35,6 @@ a reviewer with no time: the weakest point first, in a sentence, and why it will
 level the criticism is about the work and comes with a reason, and a sound idea gets "this is
 fine".
 
-Duck or challenge? `challenge` is one answer: the case against a plan, and a verdict. `duck` is
-a conversation in which you do the thinking.
+Duck, grill or challenge? `challenge` is one answer: the case against a plan, and a verdict.
+`grill` asks you the questions until the plan has no undecided parts. `duck` is a conversation
+in which you do the thinking and it keeps you honest.
