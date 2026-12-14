@@ -80,7 +80,7 @@ Not hats either: ways of answering that work under any hat. Each is its own comm
 | `/hatsdd:challenge [what]` | The strongest case against a plan, and a verdict. |
 | `/hatsdd:miss [what]` | Writes down something that just went wrong in real work, for later. |
 
-Each part has a page in the [wiki](docs/README.md): what it is for, why it has the shape it has,
+Each part has a page in the [wiki](https://github.com/sebesjoberg/hatsdd/wiki) (kept in [docs/](docs/README.md)): what it is for, why it has the shape it has,
 and what was measured. The reasoning behind the whole is in [docs/thinking.md](docs/thinking.md).
 
 ## Making it yours
@@ -185,3 +185,7 @@ The mechanisms were chosen after reading these projects; the text here is writte
 - [gstack](https://github.com/garrytan/gstack): "if a fresh session does it right without the
   line, add nothing".
 - GSD and gstack: path guards as `PreToolUse` hooks.
+
+## License
+
+[MIT](LICENSE).

@@ -10,6 +10,8 @@ tells the agent to do is at least a minor version.
 ### Added
 
 - Command `grill`: questions the user about a plan until every open decision in it is made.
+- MIT license.
+- The GitHub wiki is published from `docs/` by a workflow.
 
 ### Changed
 

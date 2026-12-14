@@ -1,0 +1,39 @@
+name: wiki
+
+# Publishes docs/ to the GitHub wiki. docs/ is the source of truth; edits made in the wiki itself
+# are overwritten by the next run.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "tools/wiki.ts", ".github/workflows/wiki.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build the wiki pages
+        run: node tools/wiki.ts "$RUNNER_TEMP/pages"
+      - name: Push them to the wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          find . -maxdepth 1 -name '*.md' -delete
+          cp "$RUNNER_TEMP"/pages/*.md .
+          git add -A
+          if git diff --cached --quiet; then echo "wiki is up to date"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Publish docs from ${GITHUB_SHA::7}"
+          git push -q
