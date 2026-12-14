@@ -22,8 +22,10 @@ Why hats: current models are good at each of these jobs. What they get wrong is 
 asked for and where it stops. Asked to "spec this", one wrote tests into the repository. Asked to
 "verify", they found the fault and then fixed it unasked. Asked to "release", one did a backport.
 
-And one rule: **nothing stays in the plugin unless an eval shows it changes what the model
-does.** Models already fix bugs at the cause, run the tests and port a conflicting cherry-pick
+And one rule: **text that acts without being asked has to earn its place.** The working
+agreements and every playbook that starts by itself are there because an eval, or the same miss
+twice in real work, showed the model does the wrong thing without them; the ones still waiting
+for that evidence say so on their wiki page. Models already fix bugs at the cause, run the tests and port a conflicting cherry-pick
 without being told; text that repeats that costs something in every session and buys nothing.
 What is left is small: the conventions a model cannot guess, the hats, playbooks for the
 procedures with a trap in them, and hooks for what prose does not prevent.
@@ -80,8 +82,8 @@ Not hats either: ways of answering that work under any hat. Each is its own comm
 | `/hatsdd:challenge [what]` | The strongest case against a plan, and a verdict. |
 | `/hatsdd:miss [what]` | Writes down something that just went wrong in real work, for later. |
 
-Each part has a page in the [wiki](https://github.com/sebesjoberg/hatsdd/wiki) (kept in [docs/](docs/README.md)): what it is for, why it has the shape it has,
-and what was measured. The reasoning behind the whole is in [docs/thinking.md](docs/thinking.md).
+Each part has a page in the [wiki](https://github.com/sebesjoberg/hatsdd/wiki), kept in
+[docs/](docs/README.md): what it is for, why it has the shape it has, and what was measured. The reasoning behind the whole is in [docs/thinking.md](docs/thinking.md).
 
 ## Making it yours
 
@@ -129,8 +131,8 @@ Results of the last full run are in [bench/RESULTS.md](bench/RESULTS.md). Two ki
   plain code: is the pull request a draft, did the tests run after the last edit, did the edit
   land in the right checkout. The same case runs on several models, with no plugin and with
   variants of the plugin in which one hook or one group of rules is switched off.
-- **Routing** (`bench/`). Cases for `claude plugin eval` that check a short
-  prompt fires the right skill, and that an unrelated question fires none.
+- **Routing** (`evals/`). Cases for `claude plugin eval` that check a short prompt fires the
+  right skill, and that an unrelated question fires none.
 
 ```sh
 npm ci
@@ -159,7 +161,7 @@ command.
 ## Development
 
 ```sh
-npm run lint        # markdownlint, plugin structure checks, `claude plugin validate`
+npm run lint        # markdownlint, plugin structure, oxlint, types, formatting
 npm run lint:fix
 npm test            # hooks, installer, release tooling
 ```

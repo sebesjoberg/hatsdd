@@ -9,7 +9,7 @@
 // It writes two things: the playbooks as Agent Skills, and the working agreements as a marked
 // block in the file the agent reads at the start of a session. Nothing else is touched, and a
 // second run replaces what the first one wrote.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -65,6 +65,27 @@ export const AGENTS = {
 // Outside Claude Code there is no plugin namespace, so `hatsdd:finish` becomes `hatsdd-finish`.
 /** @param {string} text */
 const rename = (text) => text.replaceAll("hatsdd:", "hatsdd-");
+// `$ARGUMENTS` is filled in by Claude Code only; elsewhere the skill is told where to look.
+/** @param {string} text */
+const withoutPlaceholder = (text) => text.replaceAll("`$ARGUMENTS`", "the text given with the request");
+
+/**
+ * Skills an earlier version installed under a name this version no longer has (a renamed or
+ * removed playbook). Only folders that carry our prefix and our name line are counted.
+ * @param {string} dir
+ * @param {string[]} current
+ */
+function leftovers(dir, current) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name.startsWith("hatsdd-"))
+    .filter((entry) => !current.includes(entry.name.slice("hatsdd-".length)))
+    .filter((entry) => {
+      const file = join(dir, entry.name, "SKILL.md");
+      return existsSync(file) && new RegExp(`^name: ${entry.name}$`, "m").test(readFileSync(file, "utf8"));
+    })
+    .map((entry) => join(dir, entry.name));
+}
 const skillNames = () =>
   readdirSync(join(plugin, "skills"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -123,6 +144,10 @@ export function plan({ agents, scope, projectDir, home }) {
  */
 export function apply({ skillDirs, files }, { uninstall = false, dryRun = false, log = console.log } = {}) {
   for (const dir of skillDirs) {
+    for (const stale of leftovers(dir, skillNames())) {
+      log(`remove  ${stale}`);
+      if (!dryRun) rmSync(stale, { recursive: true });
+    }
     for (const name of skillNames()) {
       const target = join(dir, `hatsdd-${name}`);
       if (uninstall) {
@@ -136,7 +161,8 @@ export function apply({ skillDirs, files }, { uninstall = false, dryRun = false,
       rmSync(target, { recursive: true, force: true });
       cpSync(join(plugin, "skills", name), target, { recursive: true });
       const file = join(target, "SKILL.md");
-      writeFileSync(file, rename(readFileSync(file, "utf8")).replace(/^name: .*$/m, `name: hatsdd-${name}`));
+      const text = withoutPlaceholder(rename(readFileSync(file, "utf8")));
+      writeFileSync(file, text.replace(/^name: .*$/m, `name: hatsdd-${name}`));
     }
   }
   for (const file of files) {
@@ -178,7 +204,16 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// npm starts this file through a symlink in node_modules/.bin, so both sides are resolved first.
+/** @param {string} path */
+const actual = (path) => {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+};
+if (process.argv[1] && actual(process.argv[1]) === actual(fileURLToPath(import.meta.url))) {
   try {
     process.exit(main(process.argv.slice(2)));
   } catch (error) {

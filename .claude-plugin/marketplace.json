@@ -10,7 +10,7 @@
     {
       "name": "hatsdd",
       "source": "./",
-      "description": "Hats driven development: one agent, a hat for each job in a development team, and playbooks kept only if an eval shows they change behaviour.",
+      "description": "Hats driven development: one agent, a hat for each job in a development team, and playbooks for the procedures with a trap in them.",
       "category": "development"
     }
   ]

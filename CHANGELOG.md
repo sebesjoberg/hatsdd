@@ -13,8 +13,17 @@ tells the agent to do is at least a minor version.
 - MIT license.
 - The GitHub wiki is published from `docs/` by a workflow.
 
+### Fixed
+
+- The installer did nothing, without an error, when started through `npx` on Linux and macOS.
+- A reinstall removes skills that an earlier version installed under a name that no longer
+  exists.
+- Skills installed into other agents no longer carry Claude Code's argument placeholder.
+
 ### Changed
 
+- `review` also covers files the user names when there is no diff; `finish` names the ticket
+  in the commit only when there is one.
 - The README and the wiki index separate the hats from what applies under every hat and from
   the commands.
 

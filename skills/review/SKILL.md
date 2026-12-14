@@ -12,7 +12,8 @@ description: >-
 The review works in this session as it is. With subagents it is the same review: the user says
 which they want, and without a word about it, it runs here.
 
-1. **Scope.** The diff from the merge-base with the target branch.
+1. **Scope.** The diff from the merge-base with the target branch, or the files the user names
+   when there is no diff to review.
 2. **Read it as someone who did not write it.** Start from the diff, not from this session's
    memory of why the change is right. Where the diff alone does not show that something is
    correct, that is a finding or a question.

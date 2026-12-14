@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { AGENTS, apply, block, plan, withBlock } from "../install.mjs";
 
@@ -105,4 +106,37 @@ test("an unknown agent is an error and every listed agent has both scopes define
   assert.throws(() => plan({ agents: ["nope"], scope: "project", ...sandbox() }), /unknown agent/);
   for (const agent of Object.values(AGENTS))
     assert.ok(agent.skills.project && agent.skills.user && "user" in agent.instructions);
+});
+
+test("the installer runs when it is started through a link, as npm's bin entry does", () => {
+  const root = mkdtempSync(join(tmpdir(), "hatsdd-link-"));
+  const link = join(root, "link");
+  // A junction needs no privileges on Windows; elsewhere this is an ordinary directory symlink.
+  symlinkSync(resolve(import.meta.dirname, ".."), link, "junction");
+  const project = join(root, "project");
+  const run = spawnSync(process.execPath, [join(link, "install.mjs"), "--agent", "generic", "--dir", project], {
+    encoding: "utf8",
+  });
+  assert.equal(run.status, 0, run.stderr);
+  assert.ok(existsSync(join(project, "AGENTS.md")), "nothing was installed");
+});
+
+test("a skill installed under a name that no longer exists is removed, and a foreign folder is kept", () => {
+  const dirs = sandbox();
+  const skills = join(dirs.projectDir, ".agents", "skills");
+  mkdirSync(join(skills, "hatsdd-panel-review"), { recursive: true });
+  writeFileSync(join(skills, "hatsdd-panel-review", "SKILL.md"), "---\nname: hatsdd-panel-review\n---\n");
+  mkdirSync(join(skills, "hatsdd-mine"), { recursive: true });
+  writeFileSync(join(skills, "hatsdd-mine", "SKILL.md"), "---\nname: something-else\n---\n");
+  apply(plan({ agents: ["codex"], scope: "project", ...dirs }), quiet);
+  assert.ok(!existsSync(join(skills, "hatsdd-panel-review")));
+  assert.ok(existsSync(join(skills, "hatsdd-mine")));
+  assert.ok(existsSync(join(skills, "hatsdd-review")));
+});
+
+test("an installed skill does not carry Claude Code's argument placeholder", () => {
+  const dirs = sandbox();
+  apply(plan({ agents: ["codex"], scope: "project", ...dirs }), quiet);
+  const skill = readFileSync(join(dirs.projectDir, ".agents", "skills", "hatsdd-grill", "SKILL.md"), "utf8");
+  assert.doesNotMatch(skill, /\$ARGUMENTS/);
 });

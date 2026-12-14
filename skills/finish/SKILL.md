@@ -16,7 +16,7 @@ The request covers the whole chain; run it without asking between steps.
    or a pull-request skill (under `.claude/skills/`, or named in `AGENTS.md` or `CLAUDE.md`), run
    it at this point; a pull-request skill decides the tool, the title and the body. Built-in
    review skills are not part of this chain.
-4. **Commit** everything that belongs to the change, with a message that names the ticket.
+4. **Commit** everything that belongs to the change, with a message that names the ticket when there is one.
 5. **Push** the branch under the name it already has, both sides spelled out:
    `git push -u origin HEAD:refs/heads/<current branch name>`. A
    branch created from a remote ref has that ref as its upstream, and depending on
