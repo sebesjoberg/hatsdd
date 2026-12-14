@@ -1,7 +1,7 @@
 {
   "name": "hatsdd",
   "description": "Hats driven development: one agent, a hat for each job in a development team, and playbooks kept only if an eval shows they change behaviour.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "sebesjoberg"
   },

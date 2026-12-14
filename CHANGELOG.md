@@ -7,6 +7,8 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 
 - Hats: the playbooks are organised by the job they do in a team (product, builder, qa, shipper,
