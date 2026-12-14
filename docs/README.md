@@ -8,6 +8,7 @@ it, and how to change it for yourself. The numbers themselves are in
 
 - [The thinking behind hatsdd](thinking.md): why there are so few rules.
 - [Hats](hats.md): one agent, a hat per job, and why.
+- [Who drives](driving.md): you in the loop by default, and handing over the driver's seat.
 - [Working agreements](working-agreements.md): the few hundred words every session gets.
 - [Hooks](hooks.md): what runs without the model deciding to.
 - [Commands](commands.md): `hat`, `drive`, `duck`, `grill`, `challenge`, `eli5`, `tldr`, `handoff`, `miss`.

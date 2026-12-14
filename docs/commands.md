@@ -44,7 +44,7 @@ in which you do the thinking and it keeps you honest.
 
 Most of the time you pick the hat and the agent wears it. `drive` is for the times you want to
 hand over the seat as well: you give a goal, and the agent chooses the hat for each step until
-the goal is met.
+the goal is met. [Who drives](driving.md) explains the idea and when to use it.
 
 - **No fixed order.** At each step it names what is missing most and picks the hat that produces
   it. Choosing the hat is the job being handed over, so a fixed pipeline would miss the point.

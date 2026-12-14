@@ -18,6 +18,10 @@ The agent picks the hat from what you typed ("spec this", "make a pr", "why does
 you put one on for the session with `/hatsdd:hat qa`. A hat with a procedure worth writing down
 has a playbook.
 
+You are the driver: you choose the job and each hat hands the work back to you. For a task you
+would rather review than steer, `/hatsdd:drive <goal>` hands the driver's seat to the agent as
+well, and you become the product owner: you set the goal and the rules and accept the result.
+
 Why hats: current models are good at each of these jobs. What they get wrong is which job was
 asked for and where it stops. Asked to "spec this", one wrote tests into the repository. Asked to
 "verify", they found the fault and then fixed it unasked. Asked to "release", one did a backport.
