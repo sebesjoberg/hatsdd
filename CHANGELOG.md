@@ -7,6 +7,8 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
 ### Added
 
 - Command `grill`: questions the user about a plan until every open decision in it is made.
