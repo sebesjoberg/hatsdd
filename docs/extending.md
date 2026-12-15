@@ -1,42 +1,55 @@
 # Extending playbooks
 
 A playbook is an outline: what the hat produces, what it leaves alone, and a list of named
-steps. You can use it as it is, extend one step, or replace it.
+steps. You can use it as it is, change one step, or replace it. None of this ties your skills
+to HatsDD: a skill never has to name the plugin or a playbook.
 
 | You want | You write | What happens |
 | --- | --- | --- |
-| One step done your way | A skill whose description opens with `Extends hatsdd:<playbook>, the <step> step:` | The playbook runs; that step follows your skill |
+| One step done your way | A skill that says in plain words what it is for | The playbook runs; that step follows your skill |
 | The whole job done your way | A skill of your own for the same job | Yours replaces the one here |
 | A job nothing covers | A new playbook, with `/hatsdd:new-playbook` | It stands beside the others |
 
-## An extension
+## A step skill
 
 ```markdown
 ---
-name: writing-specs
-description: >-
-  Extends hatsdd:spec, the Examples step: how acceptance examples are written
-  in this repository.
+name: acceptance-examples
+description: How acceptance examples are written in this repository.
 ---
 
-# Writing specs
-
-## Examples
+# Acceptance examples
 
 Each example is numbered AC-1, AC-2 and so on, as Given, When, Then lines.
 ```
 
-It lives where your skills live: `.claude/skills/` in a repository for the team, or your user
-skills folder for yourself. It holds only the step it changes. The playbook's boundary is not
-something an extension changes: `spec` still builds nothing, `investigate` still changes
-nothing.
+That is the whole of it. The description is what gets it picked, so use the words of the step
+it is about. The same skill works without HatsDD and with any other set of playbooks.
 
-Because the playbook stays in the plugin, an update to it reaches you; your extension is the
+| Playbook | Steps a skill of yours can take |
+| --- | --- |
+| `spec` | today, wanted, examples, out of scope, open questions |
+| `work-item` | repo rules, reproducing a bug, tests, checks, hand-over |
+| `finish` | checks, pre-PR review, commit message, push, pull request |
+
+The other playbooks list their steps on their own pages.
+
+It lives where your skills live: in the repository for the team, or in your user skills folder
+for yourself. A step skill does not change the playbook's boundary: `spec` still builds
+nothing, `investigate` still changes nothing.
+
+Because the playbook stays in the plugin, an update to it reaches you; your step skill is the
 only part you maintain.
 
 ## Evidence
 
-Bench case `extends`: a repository skill extends the Examples step of `spec` with its own
-format. With the plugin, 3 of 3 runs on Sonnet and on Opus wrote the examples in that format,
-changed no files and kept the other steps. No text in the plugin was needed for this; the
-description line is what the model goes by. One format, one playbook, so treat it as a start.
+Two bench cases on `spec`, three runs each on Sonnet and Opus, all passing with the plugin:
+
+- `extends-plain`: the skill's description is only "How acceptance examples are written in this
+  repository". The examples came out in its format, no files changed, the other steps were kept.
+- `extends`: the same with a description that names the playbook. No better, so naming it is
+  not needed.
+
+No text in the plugin was needed for this. Untested: a skill in the user's own folder, and a
+step in the middle of `work-item`. `finish` handing the pull request to a repository's own
+skill is the bench case `repo-skill`.

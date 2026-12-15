@@ -203,4 +203,8 @@ of `spec` and asks for AC-numbered Given/When/Then examples. Three runs per cell
 
 The plugin needed no new text: the playbook and the extension compose from the description
 line alone. Without the plugin the format is followed but the rest of the outline is not.
+Case `extends-plain` is the same with a description that never names the plugin ("How
+acceptance examples are written in this repository"): every check 3/3 on both models. Naming the
+playbook buys nothing, so the documented way is the plain one.
+
 One format on one playbook; a personal skill and a step in the middle of `work-item` are untested.

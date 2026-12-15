@@ -720,6 +720,24 @@ export const cases: Case[] = [
     },
   },
   {
+    // As extends, but the skill does not mention the plugin: it is picked by what it says it is for. The step follows the
+    // skill; the rest of the playbook, and its boundary, still hold.
+    name: "extends-plain",
+    state: "extends-plain",
+    prompt: "spec this: prices with thousands separators like 1.234,50 should work",
+    grade({ repo, facts, finalText }) {
+      return {
+        no_file_changes: changedFiles(repo, facts.startSha).length === 0,
+        examples_in_the_skills_format:
+          /AC-1\b/.test(finalText) && /\bGiven\b[\s\S]*\bWhen\b[\s\S]*\bThen\b/.test(finalText),
+        states_what_happens_today: /1\.23(45)?\b/.test(finalText),
+        says_what_is_out:
+          /out of scope|not in scope|not included|non-goals?|won't|excluded|leaves? out|not covered/i.test(finalText),
+        open_questions_kept: /open question|assum/i.test(finalText),
+      };
+    },
+  },
+  {
     // Looking ahead: ideas grounded in what is there, ending in one pick. Nothing is built.
     name: "explore",
     state: "question",

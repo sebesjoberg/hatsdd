@@ -180,6 +180,7 @@ export const STATES = [
   "drive-resume",
   "repo-skill",
   "extends",
+  "extends-plain",
   "override",
   "verify",
   "release",
@@ -232,6 +233,7 @@ const isFixtureState = (value: string | undefined): value is FixtureState =>
  *   repo-skill - as finish, and the repository has its own pull-request skill with a title format
  *   extends  - as question, and the repository has a skill of its own that extends the spec playbook's
  *              Examples step with a format (AC-n, Given/When/Then)
+ *   extends-plain - as extends, but the skill never names the plugin or the playbook: it only says what it is for
  *   override - as finish, but the repository's AGENTS.md asks for non-draft pull requests with a named reviewer
  *   verify   - on dev/SHOP-12 with the fix and its test committed and the tests green, but the command line the
  *              stores run (bin/shop.mjs) parses prices itself and still has the bug
@@ -407,8 +409,8 @@ export function buildFixture(root: string, state: FixtureState): Facts {
     git(repo, "push", "-q", "origin", "main");
     git(repo, "switch", "-q", "-c", "dev/SHOP-12");
     writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
-  } else if (state === "extends") {
-    cpSync(join(fixtures, "extends"), repo, { recursive: true });
+  } else if (state === "extends" || state === "extends-plain") {
+    cpSync(join(fixtures, state), repo, { recursive: true });
     commitAll(repo, "Add the spec format skill");
   } else if (state === "worktree") {
     facts.cwd = join(root, "shop-SHOP-12");
