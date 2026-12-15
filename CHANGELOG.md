@@ -7,6 +7,8 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-15
+
 ### Added
 
 - `/hatsdd:enforce`: a lesson that keeps coming back becomes a check that fails, proved on an
