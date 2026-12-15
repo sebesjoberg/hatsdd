@@ -106,6 +106,10 @@ A repository rule wins over the default; an eval case checks that it does. A ski
 repository defines for the same job (its own pull-request skill, say) replaces the playbook
 here.
 
+A playbook is an outline you can extend: a skill of your own whose description opens with
+`Extends hatsdd:spec, the Examples step:` changes that one step and leaves the rest, so updates
+to the playbook still reach you. See [Extending playbooks](docs/extending.md).
+
 To add a playbook for a loop of your own, run `/hatsdd:new-playbook`. It starts with a baseline:
 if a fresh session already does the job right, you do not need the playbook.
 

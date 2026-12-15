@@ -7,6 +7,12 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+### Added
+
+- Playbooks can be extended: a skill whose description opens with
+  `Extends hatsdd:<playbook>, the <step> step:` changes that step and leaves the rest. Documented
+  in `docs/extending.md`, offered by `new-playbook`, and measured by the bench case `extends`.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added

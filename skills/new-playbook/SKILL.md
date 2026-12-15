@@ -11,6 +11,12 @@ disable-model-invocation: true
 A playbook is a skill: a short numbered procedure for one job that comes back, written so each
 step ends in something that can be checked.
 
+It comes in two shapes. A **new playbook** covers a job nothing covers yet. An **extension**
+changes one step of a playbook that exists: its description opens with
+`Extends hatsdd:<playbook>, the <step> step:` and its body holds only that step, under the step's
+name. The playbook still runs with its boundary and its other steps, and does that step the
+extension's way. Prefer the extension when only a step differs.
+
 1. **The loop.** Ask what the user keeps typing and what keeps going wrong, in their own words.
    One job per playbook. Collect the two or three short prompts that should start it.
 2. **Baseline first.** Start a fresh session without the playbook (a new terminal, or

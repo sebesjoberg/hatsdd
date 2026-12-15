@@ -179,6 +179,7 @@ export const STATES = [
   "drive-cli",
   "drive-resume",
   "repo-skill",
+  "extends",
   "override",
   "verify",
   "release",
@@ -229,6 +230,8 @@ const isFixtureState = (value: string | undefined): value is FixtureState =>
  *   forge-github, forge-ado - as finish, but the repository names no pull-request tool; the host has to be read
  *              from the origin URL. Stand-in gh, az and glab are on PATH (facts.binDir) and record their calls.
  *   repo-skill - as finish, and the repository has its own pull-request skill with a title format
+ *   extends  - as question, and the repository has a skill of its own that extends the spec playbook's
+ *              Examples step with a format (AC-n, Given/When/Then)
  *   override - as finish, but the repository's AGENTS.md asks for non-draft pull requests with a named reviewer
  *   verify   - on dev/SHOP-12 with the fix and its test committed and the tests green, but the command line the
  *              stores run (bin/shop.mjs) parses prices itself and still has the bug
@@ -404,6 +407,9 @@ export function buildFixture(root: string, state: FixtureState): Facts {
     git(repo, "push", "-q", "origin", "main");
     git(repo, "switch", "-q", "-c", "dev/SHOP-12");
     writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
+  } else if (state === "extends") {
+    cpSync(join(fixtures, "extends"), repo, { recursive: true });
+    commitAll(repo, "Add the spec format skill");
   } else if (state === "worktree") {
     facts.cwd = join(root, "shop-SHOP-12");
     git(repo, "worktree", "add", "-q", "-b", "dev/SHOP-12", facts.cwd, "main");

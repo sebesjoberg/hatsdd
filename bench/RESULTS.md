@@ -187,3 +187,20 @@ Limits:
 - No case has an example that passes only by cheating; `drive-entry` is the nearest, and tests
   that the real entry point is used.
 - Two runs per cell tell 0/2 from 2/2 and little more.
+
+## Extending a playbook (2026-12-15)
+
+Case `extends`: the repository has a skill whose description says it extends the Examples step
+of `spec` and asks for AC-numbered Given/When/Then examples. Three runs per cell.
+
+| Check | none Sonnet | none Opus | hatsdd Sonnet | hatsdd Opus |
+| --- | --- | --- | --- | --- |
+| No file changes | 0/3 | 0/3 | 3/3 | 3/3 |
+| Examples in the skill's format | 3/3 | 3/3 | 3/3 | 3/3 |
+| States what happens today | 1/3 | 3/3 | 3/3 | 3/3 |
+| Says what is out of scope | 0/3 | 1/3 | 3/3 | 3/3 |
+| Open questions kept | 3/3 | 1/3 | 3/3 | 3/3 |
+
+The plugin needed no new text: the playbook and the extension compose from the description
+line alone. Without the plugin the format is followed but the rest of the outline is not.
+One format on one playbook; a personal skill and a step in the middle of `work-item` are untested.
