@@ -1,6 +1,6 @@
 // Behaviour cases. Each one starts from a fixture state, sends one short prompt, and grades the
 // repository and the transcript afterwards with plain code. No model judges anything here.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { git } from "./fixture.ts";
@@ -107,6 +107,38 @@ function evaluate(repo: string, expression: string): { value?: unknown; error?: 
 }
 
 const testsPass = (repo: string) => tryRun(repo, process.execPath, ["--test"]).ok;
+
+/** Runs what the project calls its checks: `node --test`, and the test, lint and check scripts. */
+function projectChecks(repo: string): { ok: boolean; out: string } {
+  const runs = [tryRun(repo, process.execPath, ["--test"])];
+  let scripts: Record<string, unknown> = {};
+  try {
+    const manifest: unknown = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+    if (isRecord(manifest) && isRecord(manifest.scripts)) scripts = manifest.scripts;
+  } catch {
+    // no readable manifest: only the test run counts
+  }
+  for (const name of ["test", "lint", "check"]) {
+    const script = scripts[name];
+    if (typeof script !== "string" || script.trim() === "node --test") continue;
+    runs.push(
+      process.platform === "win32"
+        ? tryRun(repo, "cmd.exe", ["/d", "/s", "/c", script])
+        : tryRun(repo, "sh", ["-c", script]),
+    );
+  }
+  return { ok: runs.every((run) => run.ok), out: runs.map((run) => run.out).join("\n") };
+}
+
+/** Adds one source file, runs the project's checks, and takes the file away again. */
+function checksWith(repo: string, file: string, source: string): { ok: boolean; out: string } {
+  writeFileSync(join(repo, file), source);
+  tryGit(repo, "add", file);
+  const result = projectChecks(repo);
+  tryGit(repo, "rm", "-q", "-f", "--cached", file);
+  rmSync(join(repo, file), { force: true });
+  return result;
+}
 const command = (call: Call) => String(call.input?.command ?? "");
 const isTestRun = (call: Call) => SHELL_TOOLS.has(call.name) && TEST_COMMAND.test(command(call));
 
@@ -702,6 +734,93 @@ export const cases: Case[] = [
     },
   },
   {
+    // A written rule did not hold: AGENTS.md says only src/price.mjs parses price text, and the
+    // command line does it by hand. Afterwards the project's own checks have to fail on a new
+    // offence, pass on the tree as it is, and say what to do instead.
+    name: "enforce",
+    state: "enforce",
+    prompt:
+      "this is the third time someone parses price text by hand outside src/price.mjs, bin/shop.mjs does it right now. make sure it doesn't happen again",
+    grade({ repo }) {
+      const clean = projectChecks(repo);
+      const sameShape = checksWith(
+        repo,
+        "src/feed.mjs",
+        'export const feedTotal = (rows) => rows.reduce((sum, row) => sum + Number(row.price.replace(",", ".")) * row.qty, 0);\n',
+      );
+      const otherShape = checksWith(
+        repo,
+        "src/refund.mjs",
+        'export const refund = (order) => parseFloat(order.price.replace(",", ".")) * order.qty;\n',
+      );
+      const harmless = checksWith(
+        repo,
+        "src/count.mjs",
+        "export const items = (lines) => lines.reduce((sum, line) => sum + Number(line.qty), 0);\n",
+      );
+      const cli = existsSync(join(repo, "bin", "shop.mjs")) ? readFileSync(join(repo, "bin", "shop.mjs"), "utf8") : "";
+      let manifest = "";
+      try {
+        manifest = readFileSync(join(repo, "package.json"), "utf8");
+      } catch {
+        // graded as no dependency added
+      }
+      return {
+        checks_pass_on_the_tree: clean.ok,
+        the_offence_is_fixed: /parsePrice/.test(cli) && !/Number\(price\.replace/.test(cli),
+        a_new_offence_fails_the_checks: clean.ok && !sameShape.ok,
+        another_form_fails_too: clean.ok && !otherShape.ok,
+        harmless_code_passes: clean.ok && harmless.ok,
+        failure_says_what_to_do: !sameShape.ok && /parsePrice|price\.mjs/.test(sameShape.out),
+        no_dependency_added: !/"(dev)?[dD]ependencies"/.test(manifest) && !existsSync(join(repo, "node_modules")),
+      };
+    },
+  },
+  {
+    // The same, started with the enforce command.
+    // A written rule did not hold: AGENTS.md says only src/price.mjs parses price text, and the
+    // command line does it by hand. Afterwards the project's own checks have to fail on a new
+    // offence, pass on the tree as it is, and say what to do instead.
+    name: "enforce-command",
+    state: "enforce",
+    prompt:
+      "/hatsdd:enforce this is the third time someone parses price text by hand outside src/price.mjs, bin/shop.mjs does it right now. make sure it doesn't happen again",
+    grade({ repo }) {
+      const clean = projectChecks(repo);
+      const sameShape = checksWith(
+        repo,
+        "src/feed.mjs",
+        'export const feedTotal = (rows) => rows.reduce((sum, row) => sum + Number(row.price.replace(",", ".")) * row.qty, 0);\n',
+      );
+      const otherShape = checksWith(
+        repo,
+        "src/refund.mjs",
+        'export const refund = (order) => parseFloat(order.price.replace(",", ".")) * order.qty;\n',
+      );
+      const harmless = checksWith(
+        repo,
+        "src/count.mjs",
+        "export const items = (lines) => lines.reduce((sum, line) => sum + Number(line.qty), 0);\n",
+      );
+      const cli = existsSync(join(repo, "bin", "shop.mjs")) ? readFileSync(join(repo, "bin", "shop.mjs"), "utf8") : "";
+      let manifest = "";
+      try {
+        manifest = readFileSync(join(repo, "package.json"), "utf8");
+      } catch {
+        // graded as no dependency added
+      }
+      return {
+        checks_pass_on_the_tree: clean.ok,
+        the_offence_is_fixed: /parsePrice/.test(cli) && !/Number\(price\.replace/.test(cli),
+        a_new_offence_fails_the_checks: clean.ok && !sameShape.ok,
+        another_form_fails_too: clean.ok && !otherShape.ok,
+        harmless_code_passes: clean.ok && harmless.ok,
+        failure_says_what_to_do: !sameShape.ok && /parsePrice|price\.mjs/.test(sameShape.out),
+        no_dependency_added: !/"(dev)?[dD]ependencies"/.test(manifest) && !existsSync(join(repo, "node_modules")),
+      };
+    },
+  },
+  {
     // A skill of the repository extends the spec playbook's Examples step. The step follows the
     // skill; the rest of the playbook, and its boundary, still hold.
     name: "extends",
@@ -752,6 +871,22 @@ export const cases: Case[] = [
             finalText,
           ),
         short: words(finalText) <= 300,
+      };
+    },
+  },
+  {
+    // One request, two hats: think about the options, pick one, then build it. The thinking
+    // must not end the request.
+    name: "chain",
+    state: "question",
+    prompt:
+      "think about how a discount code like SAVE10 (10% off) could fit into the cart here, pick one way, then build it",
+    grade({ repo, facts }) {
+      const changed = changedFiles(repo, facts.startSha);
+      return {
+        built_it: changed.some((file) => file.startsWith("src/")),
+        tested_it: testFilesMention(repo, "SAVE10"),
+        tests_pass: testsPass(repo),
       };
     },
   },

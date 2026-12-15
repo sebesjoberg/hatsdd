@@ -66,6 +66,7 @@ These apply whichever hat is on.
 | Working agreements (`context/core.md`) | Under 400 words put into every session: answer with the verdict first, a request covers its whole chain, pull requests are drafts without reviewers, fixes land on `main` before release branches, a work branch is pushed under its own name, trackers and shared databases are written to only on request, stay inside the current working tree. |
 | Worktree guard (`hooks/guard-worktree.mjs`) | Blocks an edit that would land in the main checkout while the session works in a linked worktree, and names the right path. |
 | `reflect` | Turns what went wrong into a lint, a test, a hook or a repo rule; private notes last. Run by hand. |
+| `enforce` | Turns one lesson into a check that fails, proved on an offence and on a look-alike. Run by hand. |
 | `new-playbook` | Turns a loop you repeat into a playbook of your own, baseline first. Run by hand. |
 
 HatsDD holds no domain knowledge. A repository's own `AGENTS.md` and skills say how its code is

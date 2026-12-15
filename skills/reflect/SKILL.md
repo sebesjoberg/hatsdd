@@ -13,7 +13,7 @@ disable-model-invocation: true
 2. **Filter.** Keep an item only if it will still be true in six months and would change what
    you do.
 3. **Place** each kept item as high on this ladder as it can go:
-   1. a lint, a test, a hook or a type that makes the mistake fail;
+   1. a lint, a test, a hook or a type that makes the mistake fail (`/hatsdd:enforce` does this);
    2. the repository's `AGENTS.md`, style guide or a repo skill, where colleagues and subagents
       read it too;
    3. a hatsdd rule, when an eval case shows it changes behaviour or the same miss is in the

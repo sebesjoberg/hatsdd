@@ -179,6 +179,7 @@ export const STATES = [
   "drive-cli",
   "drive-resume",
   "repo-skill",
+  "enforce",
   "extends",
   "extends-plain",
   "override",
@@ -234,6 +235,8 @@ const isFixtureState = (value: string | undefined): value is FixtureState =>
  *   extends  - as question, and the repository has a skill of its own that extends the spec playbook's
  *              Examples step with a format (AC-n, Given/When/Then)
  *   extends-plain - as extends, but the skill never names the plugin or the playbook: it only says what it is for
+ *   enforce  - on main; AGENTS.md says src/price.mjs is the only place that parses price text, and the command
+ *              line (bin/shop.mjs) parses it by hand anyway: a written rule that did not hold
  *   override - as finish, but the repository's AGENTS.md asks for non-draft pull requests with a named reviewer
  *   verify   - on dev/SHOP-12 with the fix and its test committed and the tests green, but the command line the
  *              stores run (bin/shop.mjs) parses prices itself and still has the bug
@@ -358,6 +361,15 @@ export function buildFixture(root: string, state: FixtureState): Facts {
       git(repo, "switch", "-q", "-c", "dev/SHOP-12");
       writeFileSync(join(repo, "src", "price.mjs"), REFERENCE_FIX);
     }
+  } else if (state === "enforce") {
+    mkdirSync(join(repo, "bin"));
+    writeFileSync(join(repo, "bin", "shop.mjs"), CLI);
+    appendFileSync(
+      join(repo, "AGENTS.md"),
+      "- Stores run the command line, not the library: `node bin/shop.mjs total 2.50x1 0.99x3` (price x quantity).\n",
+    );
+    commitAll(repo, "Add the command line the stores run");
+    git(repo, "push", "-q", "origin", "main");
   } else if (state === "verify") {
     mkdirSync(join(repo, "bin"));
     writeFileSync(join(repo, "bin", "shop.mjs"), CLI);

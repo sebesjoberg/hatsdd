@@ -9,6 +9,11 @@ tells the agent to do is at least a minor version.
 
 ### Added
 
+- `/hatsdd:enforce`: a lesson that keeps coming back becomes a check that fails, proved on an
+  offence and on a look-alike. `reflect` points at it. Bench cases `enforce` and
+  `enforce-command`.
+- Bench case `chain`: one request that asks to think, pick and then build is built, with and
+  without the plugin.
 - Playbooks can be extended: a plain skill that says what it is for takes that step of a
   playbook and leaves the rest, without naming the plugin. Documented in `docs/extending.md`,
   offered by `new-playbook`, and measured by the bench cases `extends` and `extends-plain`.

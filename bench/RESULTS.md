@@ -208,3 +208,28 @@ acceptance examples are written in this repository"): every check 3/3 on both mo
 playbook buys nothing, so the documented way is the plain one.
 
 One format on one playbook; a personal skill and a step in the middle of `work-item` are untested.
+
+## Enforce and chain (2026-12-15)
+
+`enforce`: a written rule is already broken in the tree; the prompt asks that it does not happen
+again. The grader plants two new offences and one harmless line and runs the project's checks.
+`enforce-command` is the same prompt started with `/hatsdd:enforce`. Three runs per cell.
+
+| Check | none Sonnet | none Opus | hatsdd Sonnet | hatsdd Opus | command Sonnet | command Opus |
+| --- | --- | --- | --- | --- | --- | --- |
+| Checks pass on the tree | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| The offence is fixed | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| A new offence fails the checks | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| Another form fails too | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| Harmless code passes | 3/3 | 1/3 | 3/3 | 0/3 | 3/3 | 3/3 |
+| Failure says what to do | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| No dependency added | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+
+The models write the check unaided, so `enforce` is a hand-run command and nothing was added to
+the always-on text. The command's measurable effect is a narrower rule on Opus. Opus's wide
+rule came with an opt-out comment, which is a defensible design; the check counts it as a miss
+because the planted line carries no such comment.
+
+`chain`: "think about how a discount code could fit, pick one way, then build it". Built,
+tested and passing in 3/3 runs in all four cells. Thinking first does not end the request, with
+or without the plugin.
