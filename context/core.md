@@ -24,6 +24,13 @@ wherever they say something different.
 - All edits, builds and test runs use paths inside the current working tree. A path that came
   from a search, a ticket or another agent may point at a different checkout of the same
   repository and is translated first.
+- Code that gets extended keeps its shape. Before adding to a function, read it: when the change
+  would give it one more branch or one more job, the new case goes into a function of its own, or
+  a lookup table replaces the if-chain, and the old function is not grown. A block needed twice is
+  extracted, not copied. Nothing is added that the task does not need: no comment that restates
+  the code, no check for a case that cannot happen, no wrapper used once. Before the work is called
+  done, every function that was touched is reread against this, and one that does more than one
+  thing is split.
 
 Hats and their playbooks, as skills: product `hatsdd:spec` (a wish becomes a spec, nothing is
 built), builder `hatsdd:work-item` (implement a ticket), shipper `hatsdd:finish` (checks, commit,

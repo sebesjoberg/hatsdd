@@ -7,6 +7,13 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+### Added
+
+- Working agreement for code that gets extended: a new case goes into a function of its own, a
+  repeated block is extracted, and touched functions are reread before the work is called done.
+  On SlopCodeBench (Opus 5.5, five problems, two runs) erosion fell from 0.75 to 0.32 and 0.25
+  with the same tests passing and the same cost.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added
