@@ -15,8 +15,25 @@ is for. A hat is a boundary: what the request produces, and what it leaves alone
 | dreamer | "ideas", "where next", "dream" | a few grounded directions and one pick | everything | none |
 
 The hats are not a list the agent is made to read in every session. They are how the playbooks
-are organised, what `/hatsdd:hat` holds the agent to when you want a boundary kept, and the
-last lines of the [working agreements](working-agreements.md), which name each hat's playbook.
+are organised, what `/hatsdd:hat qa hold` holds the agent to when you want a boundary kept, and
+the last lines of the [working agreements](working-agreements.md), which name each hat's
+playbook.
+
+## The agent changes hats, not you
+
+You say what you want, and the agent changes hats on the way there, the way a developer goes
+from reading the ticket to coding, testing and opening a pull request without announcing a new
+role. Each change is one line ("qa now: running the real CLI"), so you can follow along and
+interrupt.
+
+The work carries on by itself while it stays in your working tree: spec, build, verify, review,
+and back to build when a check fails. It stops at what you asked for, or before anything others
+will see (a push, a pull request, a tracker write, a tag) unless you asked for that too. Where it
+stops, it ends with the next step as the prompt to type, so going on is one short line.
+
+The boundaries still hold, step by step. "Verify" gets a verdict, because a verdict is what was
+asked for; "fix it" gets a fix that qa then verifies. You never have to name a hat. Naming one
+with `/hatsdd:hat` only steers the request it comes with, and `hold` keeps it for longer.
 
 ## Why hats
 
@@ -35,8 +52,9 @@ stays as it is.
 Systems with many standing agents (a planner, workers, a merger, a supervisor) put each role in
 its own agent and pass work between them through queues. That suits a factory that runs without
 anyone watching. HatsDD is for the other case: you are there, driving one agent, and you change
-jobs many times an hour. The hat changes per request, there is nothing to coordinate, and the
-person stays the one who decides when a spec becomes a build and a build becomes a release.
+jobs many times an hour. The hat changes as the work needs, there is nothing to coordinate, and
+the person stays the one who decides when work leaves the working tree: a push, a pull request,
+a release.
 
 Every playbook works in one session, and every playbook can also be run with subagents. Which
 one is yours to say: without a word about it the work is done here, and "use subagents" or "in

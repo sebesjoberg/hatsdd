@@ -5,7 +5,7 @@ a kind of answer, not a procedure, and none of them changes your code (`miss` wr
 
 | Command | Also starts on | What you get |
 | --- | --- | --- |
-| `/hatsdd:hat <name>` | by hand only | That hat for the rest of the session; a request outside it is named and asked about first. No name lists the hats; `off` goes back to one hat per request. |
+| `/hatsdd:hat <name> [hold]` | by hand only | That hat for the request it comes with; a later request for another job moves on with one line. With `hold`, the hat stays until `off`, and work outside it is asked about first. No name lists the hats. |
 | `/hatsdd:eli5 [topic]` | "eli5", "in plain words", "I don't get it" | One true sentence, one everyday comparison and where it breaks, the file where it happens, why anyone cares. Under 150 words. |
 | `/hatsdd:tldr` | "where are we", "status", "catch me up" | Six lines read from the repository: what the branch is for, committed, uncommitted, checks, what is left, the next prompt to type. |
 | `/hatsdd:handoff` | "hand this over", "I'm done for today" | A note for a reader who saw none of the session: goal, state, decisions, what was tried and dropped, what is open, traps. |
@@ -24,9 +24,12 @@ A command runs when you type it and you see at once whether you like the answer.
 
 ## Wearing a hat on purpose
 
-Normally the hat is picked from each request. `/hatsdd:hat qa` is for when you want the
-boundary held for a while: a testing session where nothing should be fixed, a reading session
-where nothing should change. The agent then asks before doing work that belongs to another hat.
+Normally you never name a hat: the agent changes hats as the work needs and stops before what
+others see (see [Hats](hats.md)). `/hatsdd:hat dreamer` steers one request into a hat it would
+not have picked, and the session moves on from it when the next request is plainly another job.
+`/hatsdd:hat qa hold` is for when you want the boundary held for a while: a testing session
+where nothing should be fixed, a reading session where nothing should change. The agent then
+asks before doing work that belongs to another hat, until `/hatsdd:hat off`.
 
 ## The duck's levels
 
@@ -42,15 +45,15 @@ in which you do the thinking and it keeps you honest.
 
 ## Drive
 
-Most of the time you pick the hat and the agent wears it. `drive` is for the times you want to
-hand over the seat as well: you give a goal, and the agent chooses the hat for each step until
-the goal is met. [Who drives](driving.md) explains the idea and when to use it.
+Most of the time the agent changes hats on its own and stops before anything others will see,
+for you to say the next step. `drive` is for the times you want to hand over that seat as well:
+you give a goal, and the agent sets every next step until a draft pull request.
+[Who drives](driving.md) explains the idea and when to use it.
 
 - **No fixed order.** At each step it names what is missing most and picks the hat that produces
   it. Choosing the hat is the job being handed over, so a fixed pipeline would miss the point.
 - **Boundaries still hold.** Qa that finds a fault reports it and does not fix it; the driver
-  then switches to builder, and that switch is a line in the log. The log line stands where
-  `/hatsdd:hat` would have asked you.
+  then switches to builder, and that switch is a line in the log.
 - **Done is fixed before building.** The first step turns the goal into runnable examples. They
   change only by going back to the product hat, with the change logged.
 - **Three orderings, nothing more:** examples before building; qa on every example and a review

@@ -12,8 +12,9 @@ disable-model-invocation: true
 
 The goal: `$ARGUMENTS`
 
-Usually the user picks the hat and you wear it. Here you sit in the user's seat as well: you
-pick the hat for each step, and the user reads the log afterwards.
+Usually a request moves through the hats it needs and stops before what others see, for the
+user to say the next step. Here you sit in the user's seat as well: you set every next step up
+to a draft pull request, and the user reads the log afterwards.
 
 Every hat is worn in this session. When the user asks for it with the goal ("with subagents",
 "in parallel"), a hat may be worn by a subagent instead: it gets the drive file and that hat's

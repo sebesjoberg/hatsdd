@@ -13,7 +13,9 @@ a stack trace or a log to explain.
 Restates the question as one thing that is true or false, reads the code that actually runs,
 runs something read-only where that settles it, and answers with the verdict first: a bug,
 working as intended, or not determinable. Each claim is marked as observed or inferred. It
-stops there; a fix is a separate request.
+stops there; a fix is a separate request, named as the prompt to type. When the request asked
+for the fix as well ("find out why and fix it"), the verdict comes first and then the work goes
+on as builder.
 
 ## Why it has this shape
 

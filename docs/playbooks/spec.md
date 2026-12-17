@@ -13,7 +13,9 @@ criteria for", "what would it take to".
 Observes what happens today and states it with the result. Says in one sentence who gets what.
 Gives three to six examples as input and expected result, one of them a case that must keep
 working. Says what is out of scope. Lists only the open questions whose answer changes what
-gets built, each with the assumption to use if nobody answers. About 300 words, in the reply.
+gets built, each with the assumption to use if nobody answers. About 300 words, in the reply,
+ending with building it as the prompt to type; when the request also asked for the build, it
+goes on into [work-item](work-item.md).
 
 ## Why it has this shape
 

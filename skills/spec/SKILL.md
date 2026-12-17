@@ -21,3 +21,5 @@ request.
 5. **Open questions.** Only those whose answer changes what gets built. For each, the
    assumption you would make if nobody answers.
 6. **Size.** About 300 words: a table for the examples, short lines for the rest.
+7. **Next.** End with building it as the prompt to type. When the request also asked for the build
+   ("spec it and build it"), go on as builder with `hatsdd:work-item`, saying so in one line.

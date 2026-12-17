@@ -14,6 +14,18 @@ tells the agent to do is at least a minor version.
   On SlopCodeBench (Opus 5.5, five problems, two runs) erosion fell from 0.75 to 0.32 and 0.25
   with the same tests passing and the same cost.
 
+### Changed
+
+- The agent changes hats, not the user. A request moves through the hats its goal needs with one
+  line at each change, carries on while the work stays in the working tree, and stops at the goal
+  or before what others see (push, pull request, tracker, tag), ending with the next step as the
+  prompt to type. Spec, work-item, investigate and review end that way, and go on into the next
+  playbook when the request already asked for it. Unmeasured: the bench has no case with more
+  than one turn yet.
+- `/hatsdd:hat <name>` steers the request it comes with instead of the rest of the session; a
+  later request for another job moves on with one line. `/hatsdd:hat <name> hold` keeps the old
+  behaviour: the hat stays until `off`, and work outside it is asked about first.
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

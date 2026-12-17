@@ -24,7 +24,13 @@ Each line is the safe side of a choice that is hard to undo:
 
 The other lines are about the reply: the verdict first, a short prose answer to a design
 question, and a request covering its whole chain without a confirmation between steps. The last
-paragraph names each hat's playbook, so a short prompt finds the right one.
+two paragraphs are about hats: the agent changes them as the work needs, carries on while the
+work stays local and stops before what others see with the next step as the prompt to type; and
+each hat's playbook is named, so a short prompt finds the right one.
+
+The hat paragraph is **unmeasured**. It was written after a session where a hat named for one
+question made every later request stop on "switch hats?", and the bench has no case with more
+than one turn to show the difference yet.
 
 ## Make it yours
 

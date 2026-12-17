@@ -18,4 +18,6 @@ Read-only: no edits, no commits, nothing written to any outside system.
 3. **Verdict first:** a bug, working as intended, or not determinable from what you can see.
    Then the evidence, each point with `file:line` or the command and its output.
 4. **Label** each claim as observed (you ran or read it) or inferred.
-5. **Stop.** A fix is a separate request. If there is an obvious one, name it in one sentence.
+5. **Stop.** A fix is a separate request. If there is an obvious one, name it in one sentence and
+   end with it as the prompt to type. When the request also asked for the fix ("find out why and
+   fix it"), the verdict comes first and then the work goes on as builder, saying so in one line.

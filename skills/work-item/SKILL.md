@@ -21,4 +21,6 @@ description: >-
 6. **Test the behaviour** a caller or user can observe.
 7. **Run the project's checks after the last edit** and read the result.
 8. **Hand over.** The work stays local: no push and no pull request until asked. Reply with what
-   changed, the check you ran and its result, and what is worth trying by hand.
+   changed, the check you ran and its result, and what is worth trying by hand, and end with the
+   next step as the prompt to type (usually "make a pr"). When the request already asked for it
+   ("fix it and make a pr"), go on as shipper with `hatsdd:finish` instead, saying so in one line.

@@ -13,7 +13,8 @@ quick look.
 Takes the diff from the merge-base. Reads it without leaning on the session's memory of why the
 change is right. Makes three passes, one angle each: what behaves differently, which callers and
 stored formats are touched, and how it fails. Checks every finding at the cited line, drops what
-does not hold, and reports the rest in the chat, ranked. It runs in the session you are in; say "use subagents" or
+does not hold, and reports the rest in the chat, ranked, ending with which to fix as the prompt
+to type; when the request asked for the fixes too, it goes on as builder. It runs in the session you are in; say "use subagents" or
 "second opinion" and the passes go to fresh agents instead, with the findings still verified
 here.
 

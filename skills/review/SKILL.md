@@ -28,7 +28,9 @@ which they want, and without a word about it, it runs here.
 5. **Verify.** Check each finding at the cited line, and run something where that settles it.
    Drop what does not hold. Mark each survivor as new in this change or already there before it.
 6. **Report in the chat,** ranked, most serious first. "No findings" is a valid result. Nothing
-   is posted on the pull request, and nothing is fixed until the user says which.
+   is posted on the pull request, and nothing is fixed until the user says which. End with that
+   as the prompt to type ("fix 1 and 3"). When the request already asked for the fixes ("review
+   and fix what you find"), go on as builder with the verified findings, saying so in one line.
 7. **With subagents,** when the user asks ("use subagents", "in parallel", "second opinion"): each
    pass, or the whole review, goes to a fresh agent that gets the diff and the repository and not
    this conversation. Step 5 stays here: what comes back is verified before it is reported.

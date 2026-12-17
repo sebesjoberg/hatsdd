@@ -14,13 +14,16 @@ team does.
 | reviewer | verified findings | the pull request, the code |
 | dreamer | a few grounded directions and one pick | everything |
 
-The agent picks the hat from what you typed ("spec this", "make a pr", "why does X happen"), or
-you put one on for the session with `/hatsdd:hat qa`. A hat with a procedure worth writing down
-has a playbook.
+You never have to name a hat. You say what you want ("fix SHOP-12", "spec this", "make a pr"),
+and the agent changes hats on the way there the way a developer does, in one line each: build,
+verify, review, and back to build when a check fails. It carries on while the work stays in your
+working tree and stops before what others see, ending with the next step as the prompt to type.
+To keep one boundary for a while, hold a hat: `/hatsdd:hat qa hold`. A hat with a procedure
+worth writing down has a playbook.
 
-You are the driver: you choose the job and each hat hands the work back to you. For a task you
-would rather review than steer, `/hatsdd:drive <goal>` hands the driver's seat to the agent as
-well, and you become the product owner: you set the goal and the rules and accept the result.
+You are the driver: you say where the work goes once it would leave your machine. For a task
+you would rather review than steer, `/hatsdd:drive <goal>` hands the driver's seat to the agent
+as well, and you become the product owner: you set the goal and the rules and accept the result.
 
 Why hats: current models are good at each of these jobs. What they get wrong is which job was
 asked for and where it stops. Asked to "spec this", one wrote tests into the repository. Asked to
@@ -78,7 +81,7 @@ Not hats either: ways of answering that work under any hat. Each is its own comm
 
 | Command | What you get |
 | --- | --- |
-| `/hatsdd:hat <name>` | That hat held for the rest of the session; work outside it is asked about first. |
+| `/hatsdd:hat <name> [hold]` | That hat for one request; with `hold`, kept until `off`, and work outside it is asked about first. |
 | `/hatsdd:drive <goal>` | The agent takes your seat too: it picks the hat for each step, logs its decisions, and stops at a draft pull request. |
 | `/hatsdd:duck [gentle\|straight\|harsh]` | A senior developer to think out loud with, at the bluntness you choose. |
 | `/hatsdd:eli5 [topic]` | A plain-words explanation, under 150 words. |

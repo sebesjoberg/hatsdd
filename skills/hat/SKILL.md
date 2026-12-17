@@ -1,9 +1,9 @@
 ---
 name: hat
 description: >-
-  Put on one hat for the rest of the session, or list the hats. Run by hand:
-  /hatsdd:hat qa, /hatsdd:hat product, /hatsdd:hat off.
-argument-hint: "[product|builder|qa|shipper|release|detective|reviewer|dreamer|off]"
+  Start a request in one hat, hold one hat's boundary on purpose, or list the
+  hats. Run by hand: /hatsdd:hat dreamer, /hatsdd:hat qa hold, /hatsdd:hat off.
+argument-hint: "[product|builder|qa|shipper|release|detective|reviewer|dreamer] [hold] | off"
 disable-model-invocation: true
 ---
 
@@ -11,7 +11,8 @@ disable-model-invocation: true
 
 The hat asked for: `$ARGUMENTS`
 
-A hat is one job in a team. It fixes what a request produces and what it leaves alone.
+A hat is one job in a team. It fixes what a step produces and what it leaves alone. The agent
+changes hats as the work needs, the way a developer does; this command is only for steering that.
 
 | Hat | Produces | Leaves alone | Playbook |
 | --- | --- | --- | --- |
@@ -24,10 +25,12 @@ A hat is one job in a team. It fixes what a request produces and what it leaves 
 | reviewer | verified findings in the chat | the pull request, the code | `hatsdd:review` |
 | dreamer | three to five directions grounded in what exists, and one pick | everything | none |
 
-1. **No hat named:** show the table without the playbook column, say which hat the session has
-   been wearing, and stop.
-2. **A hat named:** wear it for every request from here on, until another hat is named or the
-   user says `off`. Confirm in one line: the hat, what it produces, what it leaves alone.
-3. **A request that needs another hat** (a fix while wearing qa, a push while wearing builder):
-   say which hat it needs and ask before switching. That question is the point of wearing one.
-4. **`off`:** go back to picking the hat from each request.
+1. **No hat named:** show the table without the playbook column, say which hat the last request
+   was worked in, and stop.
+2. **A hat named:** work the request it came with, and its follow-ups on the same thing, in that
+   hat. Confirm in one line: the hat, what it produces, what it leaves alone. A later request that
+   is plainly another job moves to that job's hat without asking, with one line that says so.
+3. **A hat named with `hold`:** keep that hat for every request until another hat is named or the
+   user says `off`. A request that needs another hat (a fix while holding qa, a push while holding
+   builder) is named and asked about before switching. That question is the point of holding one.
+4. **`off`:** drop a held hat and go back to changing hats as the work needs.

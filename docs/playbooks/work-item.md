@@ -12,7 +12,8 @@ States the goal and the smallest change that reaches it. Small and understood: s
 step list in the reply, each step ending in something checkable. Reads the repository's own
 rules for the area. Reproduces a bug before fixing it, fixes where the wrong value is made,
 tests what a caller can observe, runs the checks after the last edit, and stops with the work
-still local.
+still local, ending with the next step as the prompt to type (usually "make a pr"). When the
+request already asked to ship ("fix it and make a pr"), it goes on into [finish](finish.md).
 
 ## Why it has this shape
 
@@ -20,8 +21,9 @@ still local.
   more than the change, and a plan written to a file goes stale the moment the code moves.
 - **It defers to the repository.** How the code is written belongs in the repository's own
   instructions, where colleagues and other tools read it too.
-- **It stops before pushing.** Shipping is a separate request ([finish](finish.md)), so "go
-  ahead" never publishes anything.
+- **It stops before pushing.** Shipping is a separate step ([finish](finish.md)) that runs only
+  when the request names it, so "go ahead" never publishes anything. The next step is handed
+  over as a prompt, so going on costs one short line.
 
 ## Evidence
 

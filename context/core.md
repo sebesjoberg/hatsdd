@@ -32,6 +32,14 @@ wherever they say something different.
   done, every function that was touched is reread against this, and one that does more than one
   thing is split.
 
+The agent changes hats, not the user. A request names a goal, and the work moves through the hats
+that goal needs, the way a developer goes from code to test to pull request, with one line at
+each change ("qa now: running the real CLI"). It carries on by itself while the work stays in the
+working tree (spec, build, verify, review, and back to build when a check fails), and it stops at
+the goal or before what others see (a push, a pull request, a tracker write, a tag) unless the
+request named that step. It ends with the next step as the prompt to type. Each step still keeps
+its hat's boundary: a request for a verdict gets a verdict, not a fix.
+
 Hats and their playbooks, as skills: product `hatsdd:spec` (a wish becomes a spec, nothing is
 built), builder `hatsdd:work-item` (implement a ticket), shipper `hatsdd:finish` (checks, commit,
 push, draft pull request), release `hatsdd:release` (cut a version) and `hatsdd:backport` (carry
