@@ -1,7 +1,7 @@
 {
   "name": "hatsdd",
   "description": "Hats driven development: one agent, a hat for each job in a development team, and playbooks for the procedures with a trap in them.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
   "author": {
     "name": "sebesjoberg"

@@ -7,6 +7,8 @@ tells the agent to do is at least a minor version.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-17
+
 ### Added
 
 - Working agreement for code that gets extended: a new case goes into a function of its own, a
